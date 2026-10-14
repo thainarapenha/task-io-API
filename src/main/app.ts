@@ -21,6 +21,7 @@ import { GetTaskController } from "@/presentation/controllers/tasks/GetTaskContr
 import { UpdateTaskController } from "@/presentation/controllers/tasks/UpdateTaskController";
 import { DeleteTaskController } from "@/presentation/controllers/tasks/DeleteTaskController";
 import { CreateApartmentController } from "@/presentation/controllers/apartments/CreateApartmentController";
+import { RegisterController } from "@/presentation/controllers/auth/RegisterController";
 
 import { errorHandler } from "@/presentation/middlewares/errorHandler";
 
@@ -30,6 +31,8 @@ import { authMiddleware } from "@/presentation/middlewares/auth";
 import { UpdateTaskUseCase } from "@/application/use-cases/tasks/UpdateTaskUseCase";
 import { DeleteTaskUseCase } from "@/application/use-cases/tasks/DeleteTaskUseCase";
 import { CreateApartmentUseCase } from "@/application/use-cases/apartments/CreateApartmentUseCase";
+import { RegisterUseCase } from "@/application/use-cases/auth/RegisterUseCase";
+
 import { apartmentRoutes } from "@/presentation/routes/apartmentRoutes";
 
 export const app = express();
@@ -50,7 +53,8 @@ const getTaskUseCase = new GetTaskUseCase(taskRepository, apartmentMemberReposit
 const updateTaskUseCase = new UpdateTaskUseCase(taskRepository, apartmentMemberRepository);
 const deleteTaskUseCase = new DeleteTaskUseCase(taskRepository, apartmentMemberRepository);
 const loginUseCase = new LoginUseCase(userRepository, passwordService, tokenService);
-const createApartmentUseCase = new CreateApartmentUseCase(apartmentRepository,apartmentMemberRepository);
+const createApartmentUseCase = new CreateApartmentUseCase(apartmentRepository, apartmentMemberRepository);
+const registerUseCase = new RegisterUseCase(userRepository, passwordService);
 
 const createTaskController = new CreateTaskController(createTaskUseCase);
 const listTasksController = new ListTasksController(listTasksUseCase);
@@ -59,8 +63,9 @@ const updateTaskController = new UpdateTaskController(updateTaskUseCase);
 const deleteTaskController = new DeleteTaskController(deleteTaskUseCase);
 const loginController = new LoginController(loginUseCase);
 const createApartmentController = new CreateApartmentController(createApartmentUseCase);
+const registerController = new RegisterController(registerUseCase);
 
-app.use(authRoutes(loginController));
+app.use(authRoutes(loginController, registerController));
 
 app.use(
   authMiddleware(tokenService),
