@@ -4,6 +4,7 @@ import { LoginUseCase } from "@/application/use-cases/auth/LoginUseCase";
 import { CreateTaskUseCase } from "@/application/use-cases/tasks/CreateTaskUseCase";
 import { ListTasksUseCase } from "@/application/use-cases/tasks/ListTasksUseCase";
 import { GetTaskUseCase } from "@/application/use-cases/tasks/GetTaskUseCase";
+import { GenerateApartmentInviteCodeUseCase } from "@/application/use-cases/apartments/GenerateApartmentInviteCodeUseCase";
 
 import { BcryptPasswordService } from "@/infrastructure/services/BcryptPasswordService";
 import { JwtTokenService } from "@/infrastructure/services/JwtTokenService";
@@ -22,6 +23,7 @@ import { UpdateTaskController } from "@/presentation/controllers/tasks/UpdateTas
 import { DeleteTaskController } from "@/presentation/controllers/tasks/DeleteTaskController";
 import { CreateApartmentController } from "@/presentation/controllers/apartments/CreateApartmentController";
 import { RegisterController } from "@/presentation/controllers/auth/RegisterController";
+import { GenerateApartmentInviteCodeController } from "@/presentation/controllers/apartments/GenerateApartmentInviteCodeController";
 
 import { errorHandler } from "@/presentation/middlewares/errorHandler";
 
@@ -55,6 +57,7 @@ const deleteTaskUseCase = new DeleteTaskUseCase(taskRepository, apartmentMemberR
 const loginUseCase = new LoginUseCase(userRepository, passwordService, tokenService);
 const createApartmentUseCase = new CreateApartmentUseCase(apartmentRepository, apartmentMemberRepository);
 const registerUseCase = new RegisterUseCase(userRepository, passwordService);
+const generateApartmentInviteCodeUseCase = new GenerateApartmentInviteCodeUseCase(apartmentRepository, apartmentMemberRepository);
 
 const createTaskController = new CreateTaskController(createTaskUseCase);
 const listTasksController = new ListTasksController(listTasksUseCase);
@@ -64,12 +67,16 @@ const deleteTaskController = new DeleteTaskController(deleteTaskUseCase);
 const loginController = new LoginController(loginUseCase);
 const createApartmentController = new CreateApartmentController(createApartmentUseCase);
 const registerController = new RegisterController(registerUseCase);
+const generateApartmentInviteCodeController = new GenerateApartmentInviteCodeController(generateApartmentInviteCodeUseCase);
 
 app.use(authRoutes(loginController, registerController));
 
 app.use(
   authMiddleware(tokenService),
-  apartmentRoutes(createApartmentController),
+  apartmentRoutes(
+    createApartmentController,
+    generateApartmentInviteCodeController,
+  ),
   taskRoutes(
     createTaskController,
     listTasksController,
