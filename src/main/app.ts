@@ -24,6 +24,7 @@ import { DeleteTaskController } from "@/presentation/controllers/tasks/DeleteTas
 import { CreateApartmentController } from "@/presentation/controllers/apartments/CreateApartmentController";
 import { RegisterController } from "@/presentation/controllers/auth/RegisterController";
 import { GenerateApartmentInviteCodeController } from "@/presentation/controllers/apartments/GenerateApartmentInviteCodeController";
+import { JoinApartmentController } from "@/presentation/controllers/apartments/JoinApartmentController";
 
 import { errorHandler } from "@/presentation/middlewares/errorHandler";
 
@@ -34,6 +35,7 @@ import { UpdateTaskUseCase } from "@/application/use-cases/tasks/UpdateTaskUseCa
 import { DeleteTaskUseCase } from "@/application/use-cases/tasks/DeleteTaskUseCase";
 import { CreateApartmentUseCase } from "@/application/use-cases/apartments/CreateApartmentUseCase";
 import { RegisterUseCase } from "@/application/use-cases/auth/RegisterUseCase";
+import { JoinApartmentUseCase } from "@/application/use-cases/apartments/JoinApartmentUseCase";
 
 import { apartmentRoutes } from "@/presentation/routes/apartmentRoutes";
 
@@ -58,6 +60,7 @@ const loginUseCase = new LoginUseCase(userRepository, passwordService, tokenServ
 const createApartmentUseCase = new CreateApartmentUseCase(apartmentRepository, apartmentMemberRepository);
 const registerUseCase = new RegisterUseCase(userRepository, passwordService);
 const generateApartmentInviteCodeUseCase = new GenerateApartmentInviteCodeUseCase(apartmentRepository, apartmentMemberRepository);
+const joinApartmentUseCase = new JoinApartmentUseCase(apartmentRepository, apartmentMemberRepository);
 
 const createTaskController = new CreateTaskController(createTaskUseCase);
 const listTasksController = new ListTasksController(listTasksUseCase);
@@ -68,6 +71,7 @@ const loginController = new LoginController(loginUseCase);
 const createApartmentController = new CreateApartmentController(createApartmentUseCase);
 const registerController = new RegisterController(registerUseCase);
 const generateApartmentInviteCodeController = new GenerateApartmentInviteCodeController(generateApartmentInviteCodeUseCase);
+const joinApartmentController = new JoinApartmentController(joinApartmentUseCase);
 
 app.use(authRoutes(loginController, registerController));
 
@@ -76,6 +80,7 @@ app.use(
   apartmentRoutes(
     createApartmentController,
     generateApartmentInviteCodeController,
+    joinApartmentController,
   ),
   taskRoutes(
     createTaskController,

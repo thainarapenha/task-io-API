@@ -41,4 +41,21 @@ export class PrismaApartmentRepository implements ApartmentRepository {
       data: { inviteCode },
     });
   }
+
+  async findByInviteCode(inviteCode: string): Promise<Apartment | null> {
+    const apartment = await this.prisma.apartment.findUnique({
+      where: { inviteCode },
+    });
+
+    if (!apartment) {
+      return null;
+    }
+
+    return new Apartment({
+      id: apartment.id,
+      name: apartment.name,
+      createdAt: apartment.createdAt,
+      updatedAt: apartment.updatedAt,
+    });
+  }
 }

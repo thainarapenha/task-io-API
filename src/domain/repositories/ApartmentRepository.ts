@@ -6,4 +6,6 @@ export interface ApartmentRepository {
   findInviteCodeByApartmentId(apartmentId: string): Promise<string | null>;
 
   setInviteCode(apartmentId: string, inviteCode: string): Promise<void>;
+
+  findByInviteCode(inviteCode: string): Promise<Apartment | null>;
 }
