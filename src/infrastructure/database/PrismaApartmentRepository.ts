@@ -1,0 +1,31 @@
+import { PrismaClient } from "@prisma/client";
+
+import { Apartment } from "@/domain/entities/Apartment";
+import { ApartmentRepository } from "@/domain/repositories/ApartmentRepository";
+
+export class PrismaApartmentRepository implements ApartmentRepository {
+  constructor(private readonly prisma: PrismaClient) {}
+
+  async createWithAdmin(
+    apartment: Apartment,
+    userId: string,
+  ): Promise<void> {
+    await this.prisma.$transaction(async (transaction) => {
+      await transaction.apartment.create({
+        data: {
+          id: apartment.id,
+          name: apartment.name,
+          createdAt: apartment.createdAt,
+          updatedAt: apartment.updatedAt,
+          members: {
+            create: {
+              id: crypto.randomUUID(),
+              userId,
+              role: "admin",
+            },
+          },
+        },
+      });
+    });
+  }
+}

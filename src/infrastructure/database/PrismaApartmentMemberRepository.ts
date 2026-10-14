@@ -20,6 +20,7 @@ export class PrismaApartmentMemberRepository implements ApartmentMemberRepositor
       id: apartmentMember.id,
       userId: apartmentMember.userId,
       apartmentId: apartmentMember.apartmentId,
+      role: apartmentMember.role,
       createdAt: apartmentMember.createdAt,
       updatedAt: apartmentMember.updatedAt,
     });
@@ -40,6 +41,7 @@ export class PrismaApartmentMemberRepository implements ApartmentMemberRepositor
       id: apartmentMember.id,
       userId: apartmentMember.userId,
       apartmentId: apartmentMember.apartmentId,
+      role: apartmentMember.role,
       createdAt: apartmentMember.createdAt,
       updatedAt: apartmentMember.updatedAt,
     });
