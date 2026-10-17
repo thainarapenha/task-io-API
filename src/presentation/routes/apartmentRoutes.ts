@@ -3,11 +3,13 @@ import { Router } from "express";
 import { CreateApartmentController } from "@/presentation/controllers/apartments/CreateApartmentController";
 import { GenerateApartmentInviteCodeController } from "@/presentation/controllers/apartments/GenerateApartmentInviteCodeController";
 import { JoinApartmentController } from "@/presentation/controllers/apartments/JoinApartmentController";
+import { GetMyApartmentController } from "@/presentation/controllers/apartments/GetMyApartmentController";
 
 export const apartmentRoutes = (
   createApartmentController: CreateApartmentController,
   generateApartmentInviteCodeController: GenerateApartmentInviteCodeController,
   joinApartmentController: JoinApartmentController,
+  getMyApartmentController: GetMyApartmentController,
 ) => {
   const router = Router();
 
@@ -30,6 +32,14 @@ export const apartmentRoutes = (
   router.post("/apartments/join", async (req, res, next) => {
     try {
       await joinApartmentController.handle(req, res);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get("/apartments/me", async (req, res, next) => {
+    try {
+      await getMyApartmentController.handle(req, res);
     } catch (error) {
       next(error);
     }

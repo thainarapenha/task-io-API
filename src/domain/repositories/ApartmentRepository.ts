@@ -8,4 +8,6 @@ export interface ApartmentRepository {
   setInviteCode(apartmentId: string, inviteCode: string): Promise<void>;
 
   findByInviteCode(inviteCode: string): Promise<Apartment | null>;
+
+  findById(id: string): Promise<Apartment | null>;
 }
