@@ -20,29 +20,70 @@ Repositório: [Organizamuus](https://github.com/thainarapenha/organizamuus)
 - [x] Middleware de autenticação
 - [x] Token de usuário autenticado
 
+### Apartamentos
+- [x] Criar apartamento
+- [x] Associar automaticamente o criador ao apartamento como administrador
+- [x] Gerar código de convite para entrada no apartamento
+- [x] Entrar em um apartamento utilizando o código de convite
+- [x] Consultar o apartamento do usuário autenticado
+
+### Apartamentos
+- [x] Listar membros do apartamento
+- [x] Remover membros do apartamento
+- [x] Restringir a remoção ao administrador
+- [x] Impedir que o administrador remova a si mesmo
+- [x] Transferir a administração para outro membro
+- [x] Alterar o administrador anterior para membro após a transferência
+- [x] Manter apenas um administrador por apartamento
+
 ### Tarefas
 - [x] Criar tarefa
 - [x] Listar tarefas do apartamento
 - [x] Buscar tarefa por ID
 - [x] Atualizar tarefa
 - [x] Excluir tarefa
+- [x] Associar tarefas a um apartamento
+- [x] Definir responsável e criador da tarefa
+- [x] Validar a associação dos membros ao mesmo apartamento
+- [x] Preservar o histórico das tarefas após a remoção de um membro
+- [x] Marcar tarefas pendentes ou atrasadas do membro removido como não realizadas
+- [x] Remover a associação do responsável sem excluir a tarefa
+- [x] Preservar o nome histórico do criador da tarefa
 
 ##  O que falta:
-
 - [ ] Login com Google
 - [ ] Refresh Token
 - [ ] Recuperação de senha
-- [ ] Gestão de membros
-- [ ] Adicionar/convidar moradores
-- [ ] Remover moradores
+- [ ] Implementar convites por e-mail
+- [ ] Aceitar e rejeitar convites
+- [ ] Revogar convites pendentes
 - [ ] Implementar recorrência semanal
 - [ ] Notificações
+- [ ] Testes automatizados
 
 ## Endpoints
 
-| Métodos |    Rotas     |               Descrição                               |
-| ------- | :----------: | :---------------------------------------------------: |
-| POST    |  /auth/login |   Autentica o usuário e retorna um token JWT          |
+
+###  Autenticação
+| Métodos |  Rotas          |  Descrição                                   |
+| ------- | :-------------: | :------------------------------------------: |
+| POST    |  /auth/register |   Cadastra um novo usuário                   |
+| POST    |  /auth/login    |   Autentica o usuário e retorna um token JWT |
+
+###  Apartamentos
+| Métodos | Rotas                          | Descrição                                                              |
+| ------- | :----------------------------: | :--------------------------------------------------------------------: |
+| POST    |  /apartments                   | Cria um apartamento e associa o usuário autenticado como administrador |
+| POST    |  /apartments/invite-code       | Gera um código para entrada no apartamento                             |
+| POST    |  /apartments/join              | Associa o usuário a um apartamento utilizando o código                 |
+| GET     |  /apartments/me                | Retorna os dados do apartamento do usuário autenticado                 |
+| GET     |  /apartments/members           | Lista os membros do apartamento                                        |
+| DELETE  |  /apartments/members/:memberId | Remove um membro do apartamento                                        |
+| PATCH   |  /apartments/admin             | Transfere a administração para outro membro do apartamento             |
+
+###  Apartamentos
+| Métodos | Rotas                          | Descrição                                                              |
+| ------- | :----------------------------: | :--------------------------------------------------------------------: |
 | POST    |  /tasks      |   Cria uma nova tarefa no apto do usuário autenticado |
 | GET     |  /tasks      |   Lista as tarefas do apto do usuário                 |
 | GET     |  /tasks/:id  |   Retorna os dados de uma tarefa específica por id    |
@@ -56,11 +97,46 @@ O token deve ser enviado no header:
 Authorization: Bearer SEU_TOKEN
 
 ## JSON
+
+### POST /auth/register
+```
+{
+  "name": "Seu Nome",
+  "email": "seu_nome@teste.com",
+  "password": "sua_senha"
+}
+```
+
 ### POST /auth/login
 ```
 {
   "email": "seu_nome@teste.com",
   "password": "sua_senha"
+}
+```
+
+### POST /apartments
+```
+{
+  "name": "Apto 302"
+}
+```
+
+### POST /apartments/join
+```
+{
+  "inviteCode": "CODIGO_DO_APARTAMENTO"
+}
+```
+
+### DELETE /apartments/members/memberId
+Não exige corpo na requisição. O memberId é informado na URL e o token deve pertencer ao administrador do apartamento.
+
+### PATCH /apartments/admin
+Transfere a administração para outro membro do mesmo apartamento.
+```
+{
+  "newAdminId": "bbbb2222-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
 }
 ```
 
@@ -109,12 +185,25 @@ Instalando todos os pacotes:
 npm install
 ```
 
+Configure as variáveis de ambiente necessárias, incluindo a conexão com o PostgreSQL, conforme a configuração do projeto.
+
+Aplicando as migrations do Prisma:
+```
+npx prisma migrate dev
+```
+
+Gerando o Prisma Client:
+```
+npx prisma generate
+```
+
 Rodando o projeto:
 
 ```
 npm run dev
 ```
 
-
-## Contato
-LinkedIn: [Thainara Penha](https://www.linkedin.com/in/thainarapenha/)
+Para verificar a compilação:
+```
+npm run build
+```
