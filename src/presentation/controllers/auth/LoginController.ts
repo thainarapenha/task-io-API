@@ -1,7 +1,7 @@
-import { Request, Response } from "express";
+import { Request, Response } from "express"
 
-import { LoginUseCase } from "@/application/use-cases/auth/LoginUseCase";
-import { loginSchema } from "@/presentation/schemas/auth/loginSchema";
+import { LoginUseCase } from "@/application/use-cases/auth/LoginUseCase"
+import { loginSchema } from "@/presentation/schemas/auth/loginSchema"
 
 export class LoginController {
   constructor(
@@ -9,13 +9,13 @@ export class LoginController {
   ) {}
 
   async handle(req: Request, res: Response): Promise<Response> {
-    const { email, password } = loginSchema.parse(req.body);
+    const { email, password } = loginSchema.parse(req.body)
 
     const result = await this.loginUseCase.execute({
       email,
       password,
-    });
+    })
 
-    return res.status(200).json(result);
+    return res.status(200).json(result)
   }
 }

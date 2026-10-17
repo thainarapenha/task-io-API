@@ -1,7 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@prisma/client"
 
-import { Apartment } from "@/domain/entities/Apartment";
-import { ApartmentRepository } from "@/domain/repositories/ApartmentRepository";
+import { Apartment } from "@/domain/entities/Apartment"
+import { ApartmentRepository } from "@/domain/repositories/ApartmentRepository"
 
 export class PrismaApartmentRepository implements ApartmentRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -22,33 +22,33 @@ export class PrismaApartmentRepository implements ApartmentRepository {
             },
           },
         },
-      });
-    });
+      })
+    })
   }
 
   async findInviteCodeByApartmentId(apartmentId: string): Promise<string | null> {
     const apartment = await this.prisma.apartment.findUnique({
       where: { id: apartmentId },
       select: { inviteCode: true },
-    });
+    })
 
-    return apartment?.inviteCode ?? null;
+    return apartment?.inviteCode ?? null
   }
 
   async setInviteCode(apartmentId: string, inviteCode: string): Promise<void> {
     await this.prisma.apartment.update({
       where: { id: apartmentId },
       data: { inviteCode },
-    });
+    })
   }
 
   async findByInviteCode(inviteCode: string): Promise<Apartment | null> {
     const apartment = await this.prisma.apartment.findUnique({
       where: { inviteCode },
-    });
+    })
 
     if (!apartment) {
-      return null;
+      return null
     }
 
     return new Apartment({
@@ -56,6 +56,23 @@ export class PrismaApartmentRepository implements ApartmentRepository {
       name: apartment.name,
       createdAt: apartment.createdAt,
       updatedAt: apartment.updatedAt,
-    });
+    })
+  }
+
+  async findById(id: string): Promise<Apartment | null> {
+    const apartment = await this.prisma.apartment.findUnique({
+      where: { id },
+    })
+
+    if (!apartment) {
+      return null
+    }
+
+    return new Apartment({
+      id: apartment.id,
+      name: apartment.name,
+      createdAt: apartment.createdAt,
+      updatedAt: apartment.updatedAt,
+    })
   }
 }

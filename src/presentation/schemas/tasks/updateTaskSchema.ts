@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod"
 
 export const updateTaskSchema = z.object({
   responsibleMemberId: z.string().min(1),
@@ -25,4 +25,4 @@ export const updateTaskSchema = z.object({
     "pending",
     "completed",
   ]),
-});
+})

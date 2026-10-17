@@ -1,15 +1,15 @@
-import { Task } from "@/domain/entities/Task";
+import { Task } from "@/domain/entities/Task"
 
 export interface TaskRepository {
-  create(task: Task): Promise<void>;
+  create(task: Task): Promise<void>
 
-  findById(id: string): Promise<Task | null>;
+  findById(id: string): Promise<Task | null>
+  
+  findByApartmentId(apartmentId: string, startDate?: Date, endDate?: Date): Promise<Task[]>
 
-  findByApartmentId(apartmentId: string): Promise<Task[]>;
+  findByResponsibleMemberId(responsibleMemberId: string): Promise<Task[]>
 
-  findByResponsibleMemberId(responsibleMemberId: string): Promise<Task[]>;
+  update(task: Task): Promise<Task>
 
-  update(task: Task): Promise<Task>;
-
-  delete(id: string): Promise<void>;
+  delete(id: string): Promise<void>
 }

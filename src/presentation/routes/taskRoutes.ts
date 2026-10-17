@@ -1,9 +1,10 @@
-import { Router } from "express";
-import { CreateTaskController } from "@/presentation/controllers/tasks/CreateTaskController";
-import { ListTasksController } from "../controllers/tasks/ListTasksController";
-import { GetTaskController } from "../controllers/tasks/GetTaskController";
-import { UpdateTaskController } from "../controllers/tasks/UpdateTaskController";
-import { DeleteTaskController } from "../controllers/tasks/DeleteTaskController";
+import { Router } from "express"
+
+import { CreateTaskController } from "@/presentation/controllers/tasks/CreateTaskController"
+import { ListTasksController } from "@/presentation/controllers/tasks/ListTasksController"
+import { GetTaskController } from "@/presentation/controllers/tasks/GetTaskController"
+import { UpdateTaskController } from "@/presentation/controllers/tasks/UpdateTaskController"
+import { DeleteTaskController } from "@/presentation/controllers/tasks/DeleteTaskController"
 
 export const taskRoutes = (
   createTaskController: CreateTaskController,
@@ -12,7 +13,7 @@ export const taskRoutes = (
   updateTaskController: UpdateTaskController,
   deleteTaskController: DeleteTaskController,
 ) => {
-  const router = Router();
+  const router = Router()
 
   router.get("/tasks", async(req, res, next) => {
     try {
@@ -24,27 +25,27 @@ export const taskRoutes = (
 
   router.get("/tasks/:id", async (req, res, next) => {
     try {
-      await getTaskController.handle(req, res);
+      await getTaskController.handle(req, res)
     } catch (error) {
-      next(error);
+      next(error)
     }
-  });
+  })
 
   router.patch("/tasks/:id", async (req, res, next) => {
     try {
-      await updateTaskController.handle(req, res);
+      await updateTaskController.handle(req, res)
     } catch (error) {
-      next(error);
+      next(error)
     }
-  });
+  })
 
   router.delete("/tasks/:id", async (req, res, next) => {
     try {
-      await deleteTaskController.handle(req, res);
+      await deleteTaskController.handle(req, res)
     } catch (error) {
-      next(error);
+      next(error)
     }
-  });
+  })
 
   router.post("/tasks", async(req, res, next) => {
     try {
@@ -54,5 +55,5 @@ export const taskRoutes = (
     }
   })
 
-  return router;
+  return router
 }

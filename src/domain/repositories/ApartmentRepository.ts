@@ -1,11 +1,13 @@
-import { Apartment } from "@/domain/entities/Apartment";
+import { Apartment } from "@/domain/entities/Apartment"
 
 export interface ApartmentRepository {
-  createWithAdmin(apartment: Apartment, userId: string): Promise<void>;
+  createWithAdmin(apartment: Apartment, userId: string): Promise<void>
 
-  findInviteCodeByApartmentId(apartmentId: string): Promise<string | null>;
+  findInviteCodeByApartmentId(apartmentId: string): Promise<string | null>
 
-  setInviteCode(apartmentId: string, inviteCode: string): Promise<void>;
+  setInviteCode(apartmentId: string, inviteCode: string): Promise<void>
 
-  findByInviteCode(inviteCode: string): Promise<Apartment | null>;
+  findByInviteCode(inviteCode: string): Promise<Apartment | null>
+
+  findById(id: string): Promise<Apartment | null>
 }

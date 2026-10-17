@@ -1,15 +1,15 @@
-import { AppError } from "@/application/errors/AppError";
-import { Apartment } from "@/domain/entities/Apartment";
-import { ApartmentMemberRepository } from "@/domain/repositories/ApartmentMemberRepository";
-import { ApartmentRepository } from "@/domain/repositories/ApartmentRepository";
+import { AppError } from "@/application/errors/AppError"
+import { Apartment } from "@/domain/entities/Apartment"
+import { ApartmentMemberRepository } from "@/domain/repositories/ApartmentMemberRepository"
+import { ApartmentRepository } from "@/domain/repositories/ApartmentRepository"
 
 interface CreateApartmentRequest {
-  userId: string;
-  name: string;
+  userId: string
+  name: string
 }
 
 interface CreateApartmentResponse {
-  apartment: Apartment;
+  apartment: Apartment
 }
 
 export class CreateApartmentUseCase {
@@ -21,26 +21,26 @@ export class CreateApartmentUseCase {
   async execute(
     request: CreateApartmentRequest,
   ): Promise<CreateApartmentResponse> {
-    const { userId, name } = request;
+    const { userId, name } = request
 
     if (!userId) {
-      throw new AppError("User is required.", 401);
+      throw new AppError("User is required.", 401)
     }
 
-    const normalizedName = name.trim();
+    const normalizedName = name.trim()
 
     if (!normalizedName) {
-      throw new AppError("Apartment name is required.", 400);
+      throw new AppError("Apartment name is required.", 400)
     }
 
     const existingMember =
-      await this.apartmentMemberRepository.findByUserId(userId);
+      await this.apartmentMemberRepository.findByUserId(userId)
 
     if (existingMember) {
       throw new AppError(
         "User is already associated with an apartment.",
         409,
-      );
+      )
     }
 
     const now = new Date();

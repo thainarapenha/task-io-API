@@ -1,6 +1,6 @@
-import { Request, Response } from "express";
+import { Request, Response } from "express"
 
-import { GetTaskUseCase } from "@/application/use-cases/tasks/GetTaskUseCase";
+import { GetTaskUseCase } from "@/application/use-cases/tasks/GetTaskUseCase"
 
 export class GetTaskController {
   constructor(
@@ -11,8 +11,8 @@ export class GetTaskController {
     const task = await this.getTaskUseCase.execute({
       userId: req.userId,
       taskId: req.params.id as string,
-    });
+    })
 
-    return res.status(200).json(task);
+    return res.status(200).json(task)
   }
 }

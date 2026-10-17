@@ -1,6 +1,6 @@
-import { Request, Response } from "express";
+import { Request, Response } from "express"
 
-import { GenerateApartmentInviteCodeUseCase } from "@/application/use-cases/apartments/GenerateApartmentInviteCodeUseCase";
+import { GenerateApartmentInviteCodeUseCase } from "@/application/use-cases/apartments/GenerateApartmentInviteCodeUseCase"
 
 export class GenerateApartmentInviteCodeController {
   constructor(
@@ -10,8 +10,8 @@ export class GenerateApartmentInviteCodeController {
   async handle(req: Request, res: Response): Promise<Response> {
     const result = await this.generateApartmentInviteCodeUseCase.execute({
       userId: req.userId,
-    });
+    })
 
-    return res.status(200).json(result);
+    return res.status(200).json(result)
   }
 }

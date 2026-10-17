@@ -1,6 +1,6 @@
-import { AppError } from "@/application/errors/AppError";
-import { NextFunction, Request, Response } from "express";
-import { ZodError } from "zod";
+import { AppError } from "@/application/errors/AppError"
+import { NextFunction, Request, Response } from "express"
+import { ZodError } from "zod"
 
 export function errorHandler(
   error: unknown,
@@ -12,18 +12,18 @@ export function errorHandler(
     return res.status(400).json({
       message: "Invalid request data.",
       errors: error.issues,
-    });
+    })
   }
 
   if (error instanceof AppError) {
     return res.status(error.statusCode).json({
       message: error.message,
-    });
+    })
   }
 
-  console.error(error);
+  console.error(error)
 
   return res.status(500).json({
     message: "Internal server error.",
-  });
+  })
 }

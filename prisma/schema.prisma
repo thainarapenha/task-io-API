@@ -53,8 +53,9 @@ model ApartmentMember {
 model Task {
   id                  String @id @default(uuid())
   apartmentId         String
-  responsibleMemberId String
-  createdByMemberId   String
+  responsibleMemberId String?
+  createdByMemberId   String?
+  createdByName       String?
 
   room        String
   description String
@@ -69,6 +70,7 @@ model Task {
   updatedAt DateTime @updatedAt
 
   apartment         Apartment       @relation(fields: [apartmentId], references: [id])
-  responsibleMember ApartmentMember @relation("TaskResponsibleMember", fields: [responsibleMemberId], references: [id])
-  createdByMember   ApartmentMember @relation("TaskCreatedByMember", fields: [createdByMemberId], references: [id])
+
+  responsibleMember ApartmentMember? @relation("TaskResponsibleMember", fields: [responsibleMemberId], references: [id], onDelete: SetNull)
+  createdByMember   ApartmentMember? @relation("TaskCreatedByMember", fields: [createdByMemberId], references: [id], onDelete: SetNull)
 }
