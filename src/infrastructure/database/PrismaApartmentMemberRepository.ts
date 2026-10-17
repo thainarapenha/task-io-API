@@ -20,6 +20,7 @@ export class PrismaApartmentMemberRepository implements ApartmentMemberRepositor
       id: apartmentMember.id,
       userId: apartmentMember.userId,
       apartmentId: apartmentMember.apartmentId,
+      role: apartmentMember.role,
       createdAt: apartmentMember.createdAt,
       updatedAt: apartmentMember.updatedAt,
     });
@@ -40,6 +41,26 @@ export class PrismaApartmentMemberRepository implements ApartmentMemberRepositor
       id: apartmentMember.id,
       userId: apartmentMember.userId,
       apartmentId: apartmentMember.apartmentId,
+      role: apartmentMember.role,
+      createdAt: apartmentMember.createdAt,
+      updatedAt: apartmentMember.updatedAt,
+    });
+  }
+
+  async createMember(userId: string, apartmentId: string): Promise<ApartmentMember> {
+    const apartmentMember = await this.prisma.apartmentMember.create({
+      data: {
+        userId,
+        apartmentId,
+        role: "member",
+      },
+    });
+
+    return new ApartmentMember({
+      id: apartmentMember.id,
+      userId: apartmentMember.userId,
+      apartmentId: apartmentMember.apartmentId,
+      role: apartmentMember.role,
       createdAt: apartmentMember.createdAt,
       updatedAt: apartmentMember.updatedAt,
     });

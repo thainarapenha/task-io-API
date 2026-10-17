@@ -1,14 +1,17 @@
+export type ApartmentMemberRole = "admin" | "member";
+
 export interface ApartmentMemberProps {
   id: string;
   userId: string;
   apartmentId: string;
+  role: ApartmentMemberRole;
   createdAt: Date;
   updatedAt: Date;
 }
 
 export class ApartmentMember {
   private readonly props: ApartmentMemberProps;
-  
+
   constructor(props: ApartmentMemberProps) {
     this.props = props;
   }
@@ -23,6 +26,10 @@ export class ApartmentMember {
 
   get apartmentId(): string {
     return this.props.apartmentId;
+  }
+
+  get role(): ApartmentMemberRole {
+    return this.props.role;
   }
 
   get createdAt(): Date {

@@ -4,6 +4,7 @@ import { LoginUseCase } from "@/application/use-cases/auth/LoginUseCase";
 import { CreateTaskUseCase } from "@/application/use-cases/tasks/CreateTaskUseCase";
 import { ListTasksUseCase } from "@/application/use-cases/tasks/ListTasksUseCase";
 import { GetTaskUseCase } from "@/application/use-cases/tasks/GetTaskUseCase";
+import { GenerateApartmentInviteCodeUseCase } from "@/application/use-cases/apartments/GenerateApartmentInviteCodeUseCase";
 
 import { BcryptPasswordService } from "@/infrastructure/services/BcryptPasswordService";
 import { JwtTokenService } from "@/infrastructure/services/JwtTokenService";
@@ -12,11 +13,18 @@ import { prisma } from "@/infrastructure/database/PrismaClient";
 import { PrismaApartmentMemberRepository } from "@/infrastructure/database/PrismaApartmentMemberRepository";
 import { PrismaTaskRepository } from "@/infrastructure/database/PrismaTaskRepository";
 import { PrismaUserRepository } from "@/infrastructure/database/PrismaUserRepository";
+import { PrismaApartmentRepository } from "@/infrastructure/database/PrismaApartmentRepository";
 
 import { LoginController } from "@/presentation/controllers/auth/LoginController";
 import { CreateTaskController } from "@/presentation/controllers/tasks/CreateTaskController";
 import { ListTasksController } from "@/presentation/controllers/tasks/ListTasksController";
 import { GetTaskController } from "@/presentation/controllers/tasks/GetTaskController";
+import { UpdateTaskController } from "@/presentation/controllers/tasks/UpdateTaskController";
+import { DeleteTaskController } from "@/presentation/controllers/tasks/DeleteTaskController";
+import { CreateApartmentController } from "@/presentation/controllers/apartments/CreateApartmentController";
+import { RegisterController } from "@/presentation/controllers/auth/RegisterController";
+import { GenerateApartmentInviteCodeController } from "@/presentation/controllers/apartments/GenerateApartmentInviteCodeController";
+import { JoinApartmentController } from "@/presentation/controllers/apartments/JoinApartmentController";
 
 import { errorHandler } from "@/presentation/middlewares/errorHandler";
 
@@ -24,9 +32,12 @@ import { authRoutes } from "@/presentation/routes/authRoutes";
 import { taskRoutes } from "@/presentation/routes/taskRoutes";
 import { authMiddleware } from "@/presentation/middlewares/auth";
 import { UpdateTaskUseCase } from "@/application/use-cases/tasks/UpdateTaskUseCase";
-import { UpdateTaskController } from "@/presentation/controllers/tasks/UpdateTaskController";
 import { DeleteTaskUseCase } from "@/application/use-cases/tasks/DeleteTaskUseCase";
-import { DeleteTaskController } from "@/presentation/controllers/tasks/DeleteTaskController";
+import { CreateApartmentUseCase } from "@/application/use-cases/apartments/CreateApartmentUseCase";
+import { RegisterUseCase } from "@/application/use-cases/auth/RegisterUseCase";
+import { JoinApartmentUseCase } from "@/application/use-cases/apartments/JoinApartmentUseCase";
+
+import { apartmentRoutes } from "@/presentation/routes/apartmentRoutes";
 
 export const app = express();
 
@@ -35,6 +46,7 @@ app.use(express.json());
 const taskRepository = new PrismaTaskRepository(prisma);
 const apartmentMemberRepository = new PrismaApartmentMemberRepository(prisma);
 const userRepository = new PrismaUserRepository(prisma);
+const apartmentRepository = new PrismaApartmentRepository(prisma);
 
 const passwordService = new BcryptPasswordService();
 const tokenService = new JwtTokenService();
@@ -45,6 +57,10 @@ const getTaskUseCase = new GetTaskUseCase(taskRepository, apartmentMemberReposit
 const updateTaskUseCase = new UpdateTaskUseCase(taskRepository, apartmentMemberRepository);
 const deleteTaskUseCase = new DeleteTaskUseCase(taskRepository, apartmentMemberRepository);
 const loginUseCase = new LoginUseCase(userRepository, passwordService, tokenService);
+const createApartmentUseCase = new CreateApartmentUseCase(apartmentRepository, apartmentMemberRepository);
+const registerUseCase = new RegisterUseCase(userRepository, passwordService);
+const generateApartmentInviteCodeUseCase = new GenerateApartmentInviteCodeUseCase(apartmentRepository, apartmentMemberRepository);
+const joinApartmentUseCase = new JoinApartmentUseCase(apartmentRepository, apartmentMemberRepository);
 
 const createTaskController = new CreateTaskController(createTaskUseCase);
 const listTasksController = new ListTasksController(listTasksUseCase);
@@ -52,11 +68,20 @@ const getTaskController = new GetTaskController(getTaskUseCase);
 const updateTaskController = new UpdateTaskController(updateTaskUseCase);
 const deleteTaskController = new DeleteTaskController(deleteTaskUseCase);
 const loginController = new LoginController(loginUseCase);
+const createApartmentController = new CreateApartmentController(createApartmentUseCase);
+const registerController = new RegisterController(registerUseCase);
+const generateApartmentInviteCodeController = new GenerateApartmentInviteCodeController(generateApartmentInviteCodeUseCase);
+const joinApartmentController = new JoinApartmentController(joinApartmentUseCase);
 
-app.use(authRoutes(loginController));
+app.use(authRoutes(loginController, registerController));
 
 app.use(
   authMiddleware(tokenService),
+  apartmentRoutes(
+    createApartmentController,
+    generateApartmentInviteCodeController,
+    joinApartmentController,
+  ),
   taskRoutes(
     createTaskController,
     listTasksController,

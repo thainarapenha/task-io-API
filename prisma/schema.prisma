@@ -6,6 +6,11 @@ datasource db {
   provider = "postgresql"
 }
 
+enum ApartmentMemberRole {
+  admin
+  member
+}
+
 model User {
   id           String   @id @default(uuid())
   name         String
@@ -19,19 +24,21 @@ model User {
 }
 
 model Apartment {
-  id        String   @id @default(uuid())
-  name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String   @id @default(uuid())
+  name       String
+  inviteCode String?  @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   members ApartmentMember[]
   tasks   Task[]
 }
 
 model ApartmentMember {
-  id          String @id @default(uuid())
-  userId      String @unique
+  id          String              @id @default(uuid())
+  userId      String              @unique
   apartmentId String
+  role        ApartmentMemberRole @default(member)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
