@@ -11,13 +11,6 @@ enum ApartmentMemberRole {
   member
 }
 
-enum ApartmentInviteStatus {
-  pending
-  accepted
-  rejected
-  revoked
-}
-
 model User {
   id           String   @id @default(uuid())
   name         String
@@ -39,7 +32,6 @@ model Apartment {
 
   members ApartmentMember[]
   tasks   Task[]
-  invites ApartmentInvite[]
 }
 
 model ApartmentMember {
@@ -54,28 +46,8 @@ model ApartmentMember {
   user      User      @relation(fields: [userId], references: [id])
   apartment Apartment @relation(fields: [apartmentId], references: [id])
 
-  sentInvites ApartmentInvite[] @relation("InviteSentBy")
-
   responsibleTasks Task[] @relation("TaskResponsibleMember")
   createdTasks     Task[] @relation("TaskCreatedByMember")
-}
-
-model ApartmentInvite {
-  id                String                @id @default(uuid())
-  apartmentId       String
-  invitedByMemberId String?
-  email             String
-  token             String                @unique
-  status            ApartmentInviteStatus @default(pending)
-  expiresAt         DateTime?
-  acceptedAt        DateTime?
-  createdAt         DateTime              @default(now())
-  updatedAt         DateTime              @updatedAt
-
-  apartment Apartment        @relation(fields: [apartmentId], references: [id])
-  invitedBy ApartmentMember? @relation("InviteSentBy", fields: [invitedByMemberId], references: [id], onDelete: SetNull)
-
-  @@index([apartmentId, email, status])
 }
 
 model Task {
