@@ -4,12 +4,14 @@ import { CreateApartmentController } from "@/presentation/controllers/apartments
 import { GenerateApartmentInviteCodeController } from "@/presentation/controllers/apartments/GenerateApartmentInviteCodeController";
 import { JoinApartmentController } from "@/presentation/controllers/apartments/JoinApartmentController";
 import { GetMyApartmentController } from "@/presentation/controllers/apartments/GetMyApartmentController";
+import { ListApartmentMembersController } from "@/presentation/controllers/apartments/ListApartmentMembersController";
 
 export const apartmentRoutes = (
   createApartmentController: CreateApartmentController,
   generateApartmentInviteCodeController: GenerateApartmentInviteCodeController,
   joinApartmentController: JoinApartmentController,
   getMyApartmentController: GetMyApartmentController,
+  listApartmentMembersController: ListApartmentMembersController,
 ) => {
   const router = Router();
 
@@ -40,6 +42,14 @@ export const apartmentRoutes = (
   router.get("/apartments/me", async (req, res, next) => {
     try {
       await getMyApartmentController.handle(req, res);
+    } catch (error) {
+      next(error);
+    }
+  });
+  
+  router.get("/apartments/members", async (req, res, next) => {
+    try {
+      await listApartmentMembersController.handle(req, res);
     } catch (error) {
       next(error);
     }

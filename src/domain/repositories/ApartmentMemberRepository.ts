@@ -5,5 +5,7 @@ export interface ApartmentMemberRepository {
 
   findByUserId(userId: string): Promise<ApartmentMember | null>
 
+  findByApartmentId(apartmentId: string): Promise<ApartmentMember[]>;
+
   createMember(userId: string, apartmentId: string): Promise<ApartmentMember>;
 }
