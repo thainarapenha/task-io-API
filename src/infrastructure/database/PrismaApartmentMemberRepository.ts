@@ -88,4 +88,50 @@ export class PrismaApartmentMemberRepository implements ApartmentMemberRepositor
       updatedAt: apartmentMember.updatedAt,
     });
   }
+
+  async deleteById(id: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      const member = await tx.apartmentMember.findUnique({
+        where: { id },
+        include: {
+          user: true,
+        },
+      });
+
+      await tx.task.updateMany({
+        where: {
+          responsibleMemberId: id,
+          status: {
+            in: ["pending", "overdue"],
+          },
+        },
+        data: {
+          status: "not_done",
+        },
+      });
+
+      await tx.task.updateMany({
+        where: {
+          responsibleMemberId: id,
+        },
+        data: {
+          responsibleMemberId: null,
+        },
+      });
+
+      await tx.task.updateMany({
+        where: {
+          createdByMemberId: id,
+        },
+        data: {
+          createdByName: member?.user.name ?? "Membro removido",
+          createdByMemberId: null,
+        },
+      });
+
+      await tx.apartmentMember.delete({
+        where: { id },
+      });
+    });
+  }
 }

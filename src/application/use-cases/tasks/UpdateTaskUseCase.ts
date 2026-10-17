@@ -109,6 +109,7 @@ export class UpdateTaskUseCase {
       apartmentId: task.apartmentId,
       responsibleMemberId,
       createdByMemberId: task.createdByMemberId,
+      createdByName: task.createdByName,
 
       room,
       description,

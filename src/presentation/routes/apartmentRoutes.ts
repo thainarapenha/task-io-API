@@ -5,6 +5,7 @@ import { GenerateApartmentInviteCodeController } from "@/presentation/controller
 import { JoinApartmentController } from "@/presentation/controllers/apartments/JoinApartmentController";
 import { GetMyApartmentController } from "@/presentation/controllers/apartments/GetMyApartmentController";
 import { ListApartmentMembersController } from "@/presentation/controllers/apartments/ListApartmentMembersController";
+import { RemoveApartmentMemberController } from "@/presentation/controllers/apartments/RemoveApartmentMemberController";
 
 export const apartmentRoutes = (
   createApartmentController: CreateApartmentController,
@@ -12,6 +13,7 @@ export const apartmentRoutes = (
   joinApartmentController: JoinApartmentController,
   getMyApartmentController: GetMyApartmentController,
   listApartmentMembersController: ListApartmentMembersController,
+  removeApartmentMemberController: RemoveApartmentMemberController,
 ) => {
   const router = Router();
 
@@ -50,6 +52,14 @@ export const apartmentRoutes = (
   router.get("/apartments/members", async (req, res, next) => {
     try {
       await listApartmentMembersController.handle(req, res);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.delete("/apartments/members/:memberId", async (req, res, next) => {
+    try {
+      await removeApartmentMemberController.handle(req, res);
     } catch (error) {
       next(error);
     }

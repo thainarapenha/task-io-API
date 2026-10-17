@@ -15,8 +15,9 @@ export type TaskStatus =
 interface TaskProps {
   id: string;
   apartmentId: string;
-  responsibleMemberId: string;
-  createdByMemberId: string;
+  responsibleMemberId: string | null;
+  createdByMemberId: string | null;
+  createdByName: string | null;
 
   room: TaskRoom;
   description: string;
@@ -46,12 +47,16 @@ export class Task {
     return this.props.apartmentId;
   }
 
-  get responsibleMemberId(): string {
+  get responsibleMemberId(): string | null {
     return this.props.responsibleMemberId;
   }
 
-  get createdByMemberId(): string {
+  get createdByMemberId(): string | null {
     return this.props.createdByMemberId;
+  }
+
+  get createdByName(): string | null {
+    return this.props.createdByName;
   }
 
   get room(): TaskRoom {

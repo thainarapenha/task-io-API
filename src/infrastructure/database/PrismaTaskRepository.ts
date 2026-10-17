@@ -88,6 +88,7 @@ export class PrismaTaskRepository implements TaskRepository {
       apartmentId: updatedTask.apartmentId,
       responsibleMemberId: updatedTask.responsibleMemberId,
       createdByMemberId: updatedTask.createdByMemberId,
+      createdByName: updatedTask.createdByName,
       room: updatedTask.room as TaskRoom,
       description: updatedTask.description,
       startDate: updatedTask.startDate,
@@ -108,8 +109,9 @@ export class PrismaTaskRepository implements TaskRepository {
   private toDomain(task: {
     id: string;
     apartmentId: string;
-    responsibleMemberId: string;
-    createdByMemberId: string;
+    responsibleMemberId: string | null;
+    createdByMemberId: string | null;
+    createdByName: string | null;
     room: string;
     description: string;
     startDate: Date;
@@ -124,6 +126,7 @@ export class PrismaTaskRepository implements TaskRepository {
       apartmentId: task.apartmentId,
       responsibleMemberId: task.responsibleMemberId,
       createdByMemberId: task.createdByMemberId,
+      createdByName: task.createdByName,
       room: task.room as TaskRoom,
       description: task.description,
       startDate: task.startDate,

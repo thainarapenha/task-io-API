@@ -88,6 +88,7 @@ export class CreateTaskUseCase {
       apartmentId: createdByMember.apartmentId,
       responsibleMemberId,
       createdByMemberId: createdByMember.id,
+      createdByName: null,
 
       room,
       description,

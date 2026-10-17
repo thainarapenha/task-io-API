@@ -8,4 +8,6 @@ export interface ApartmentMemberRepository {
   findByApartmentId(apartmentId: string): Promise<ApartmentMember[]>;
 
   createMember(userId: string, apartmentId: string): Promise<ApartmentMember>;
+
+  deleteById(id: string): Promise<void>;
 }
