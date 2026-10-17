@@ -41,9 +41,21 @@ export class PrismaTaskRepository implements TaskRepository {
     return this.toDomain(task);
   }
 
-  async findByApartmentId(apartmentId: string): Promise<Task[]> {
+
+  async findByApartmentId(apartmentId: string, startDate?: Date, endDate?: Date): Promise<Task[]> {
     const tasks = await this.prisma.task.findMany({
-      where: {apartmentId},
+      where: {
+        apartmentId,
+        ...(startDate && endDate
+          ? {
+              startDate: { lte: endDate },
+              endDate: { gte: startDate },
+            }
+          : {}),
+      },
+      orderBy: {
+        startDate: "asc",
+      },
     });
 
     return tasks.map((task) => this.toDomain(task));
