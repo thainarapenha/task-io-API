@@ -134,4 +134,18 @@ export class PrismaApartmentMemberRepository implements ApartmentMemberRepositor
       });
     });
   }
+
+  async transferAdmin(currentAdminId: string, newAdminId: string): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.apartmentMember.update({
+        where: { id: currentAdminId },
+        data: { role: "member" },
+      });
+
+      await tx.apartmentMember.update({
+        where: { id: newAdminId },
+        data: { role: "admin" },
+      });
+    });
+  }
 }

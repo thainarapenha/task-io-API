@@ -10,4 +10,6 @@ export interface ApartmentMemberRepository {
   createMember(userId: string, apartmentId: string): Promise<ApartmentMember>;
 
   deleteById(id: string): Promise<void>;
+
+  transferAdmin(currentAdminId: string, newAdminId: string): Promise<void>;
 }

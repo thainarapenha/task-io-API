@@ -8,6 +8,7 @@ import { GenerateApartmentInviteCodeUseCase } from "@/application/use-cases/apar
 import { GetMyApartmentUseCase } from "@/application/use-cases/apartments/GetMyApartmentUseCase";
 import { ListApartmentMembersUseCase } from "@/application/use-cases/apartments/ListApartmentMembersUseCase";
 import { RemoveApartmentMemberUseCase } from "@/application/use-cases/apartments/RemoveApartmentMemberUseCase";
+import { TransferApartmentAdminUseCase } from "@/application/use-cases/apartments/TransferApartmentAdminUseCase";
 
 import { BcryptPasswordService } from "@/infrastructure/services/BcryptPasswordService";
 import { JwtTokenService } from "@/infrastructure/services/JwtTokenService";
@@ -31,6 +32,7 @@ import { JoinApartmentController } from "@/presentation/controllers/apartments/J
 import { GetMyApartmentController } from "@/presentation/controllers/apartments/GetMyApartmentController";
 import { ListApartmentMembersController } from "@/presentation/controllers/apartments/ListApartmentMembersController";
 import { RemoveApartmentMemberController } from "@/presentation/controllers/apartments/RemoveApartmentMemberController";
+import { TransferApartmentAdminController } from "@/presentation/controllers/apartments/TransferApartmentAdminController";
 
 import { errorHandler } from "@/presentation/middlewares/errorHandler";
 
@@ -70,6 +72,7 @@ const joinApartmentUseCase = new JoinApartmentUseCase(apartmentRepository, apart
 const getMyApartmentUseCase = new GetMyApartmentUseCase(apartmentMemberRepository, apartmentRepository);
 const listApartmentMembersUseCase = new ListApartmentMembersUseCase(apartmentMemberRepository, userRepository);
 const removeApartmentMemberUseCase = new RemoveApartmentMemberUseCase(apartmentMemberRepository);
+const transferApartmentAdminUseCase = new TransferApartmentAdminUseCase(apartmentMemberRepository);
 
 const createTaskController = new CreateTaskController(createTaskUseCase);
 const listTasksController = new ListTasksController(listTasksUseCase);
@@ -84,6 +87,7 @@ const joinApartmentController = new JoinApartmentController(joinApartmentUseCase
 const getMyApartmentController = new GetMyApartmentController(getMyApartmentUseCase);
 const listApartmentMembersController = new ListApartmentMembersController(listApartmentMembersUseCase);
 const removeApartmentMemberController = new RemoveApartmentMemberController(removeApartmentMemberUseCase);
+const transferApartmentAdminController = new TransferApartmentAdminController(transferApartmentAdminUseCase);
 
 app.use(authRoutes(loginController, registerController));
 
@@ -96,6 +100,7 @@ app.use(
     getMyApartmentController,
     listApartmentMembersController,
     removeApartmentMemberController,
+    transferApartmentAdminController,
   ),
   taskRoutes(
     createTaskController,

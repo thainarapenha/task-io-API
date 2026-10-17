@@ -6,6 +6,7 @@ import { JoinApartmentController } from "@/presentation/controllers/apartments/J
 import { GetMyApartmentController } from "@/presentation/controllers/apartments/GetMyApartmentController";
 import { ListApartmentMembersController } from "@/presentation/controllers/apartments/ListApartmentMembersController";
 import { RemoveApartmentMemberController } from "@/presentation/controllers/apartments/RemoveApartmentMemberController";
+import { TransferApartmentAdminController } from "@/presentation/controllers/apartments/TransferApartmentAdminController";
 
 export const apartmentRoutes = (
   createApartmentController: CreateApartmentController,
@@ -14,6 +15,7 @@ export const apartmentRoutes = (
   getMyApartmentController: GetMyApartmentController,
   listApartmentMembersController: ListApartmentMembersController,
   removeApartmentMemberController: RemoveApartmentMemberController,
+  transferApartmentAdminController: TransferApartmentAdminController,
 ) => {
   const router = Router();
 
@@ -64,6 +66,14 @@ export const apartmentRoutes = (
       next(error);
     }
   });
+
+    router.patch("/apartments/admin", async (req, res, next) => {
+      try {
+        await transferApartmentAdminController.handle(req, res);
+      } catch (error) {
+        next(error);
+      }
+    });
 
   return router;
 };
