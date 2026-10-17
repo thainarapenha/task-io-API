@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "zod"
 
 export const createTaskSchema = z.object({
   responsibleMemberId: z.string().min(1),
@@ -19,4 +19,4 @@ export const createTaskSchema = z.object({
     "single",
     "weekly",
   ]),
-});
+})

@@ -1,8 +1,8 @@
-import { ApartmentMemberRepository } from "@/domain/repositories/ApartmentMemberRepository";
-import { ApartmentRepository } from "@/domain/repositories/ApartmentRepository";
+import { ApartmentMemberRepository } from "@/domain/repositories/ApartmentMemberRepository"
+import { ApartmentRepository } from "@/domain/repositories/ApartmentRepository"
 
 interface GetMyApartmentRequest {
-  userId: string;
+  userId: string
 }
 
 export class GetMyApartmentUseCase {
@@ -13,18 +13,18 @@ export class GetMyApartmentUseCase {
 
   async execute({ userId }: GetMyApartmentRequest) {
     const member =
-      await this.apartmentMemberRepository.findByUserId(userId);
+      await this.apartmentMemberRepository.findByUserId(userId)
 
     if (!member) {
-      return { apartment: null };
+      return { apartment: null }
     }
 
     const apartment = await this.apartmentRepository.findById(
       member.apartmentId,
-    );
+    )
 
     if (!apartment) {
-      throw new Error("Apartment associated with the user not found.");
+      throw new Error("Apartment associated with the user not found.")
     }
 
     return {
@@ -33,6 +33,6 @@ export class GetMyApartmentUseCase {
         name: apartment.name,
         role: member.role,
       },
-    };
+    }
   }
 }

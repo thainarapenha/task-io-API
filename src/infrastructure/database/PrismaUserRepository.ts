@@ -1,7 +1,7 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@prisma/client"
 
-import { User } from "@/domain/entities/User";
-import { UserRepository } from "@/domain/repositories/UserRepository";
+import { User } from "@/domain/entities/User"
+import { UserRepository } from "@/domain/repositories/UserRepository"
 
 export class PrismaUserRepository implements UserRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -17,7 +17,7 @@ export class PrismaUserRepository implements UserRepository {
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
       },
-    });
+    })
   }
 
   async findByUserId(userId: string): Promise<User | null> {
@@ -25,13 +25,13 @@ export class PrismaUserRepository implements UserRepository {
       where: {
         id: userId,
       },
-    });
+    })
 
     if (!user) {
-      return null;
+      return null
     }
 
-    return this.toDomain(user);
+    return this.toDomain(user)
   }
 
   async findByEmail(email: string): Promise<User | null> {
@@ -39,13 +39,13 @@ export class PrismaUserRepository implements UserRepository {
       where: {
         email,
       },
-    });
+    })
 
     if (!user) {
-      return null;
+      return null
     }
 
-    return this.toDomain(user);
+    return this.toDomain(user)
   }
 
   async findByGoogleId(googleId: string): Promise<User | null> {
@@ -53,23 +53,23 @@ export class PrismaUserRepository implements UserRepository {
       where: {
         googleId,
       },
-    });
+    })
 
     if (!user) {
-      return null;
+      return null
     }
 
-    return this.toDomain(user);
+    return this.toDomain(user)
   }
 
   private toDomain(user: {
-    id: string;
-    name: string;
-    email: string;
-    passwordHash: string | null;
-    googleId: string | null;
-    createdAt: Date;
-    updatedAt: Date;
+    id: string
+    name: string
+    email: string
+    passwordHash: string | null
+    googleId: string | null
+    createdAt: Date
+    updatedAt: Date
   }): User {
     return new User({
       id: user.id,
@@ -79,6 +79,6 @@ export class PrismaUserRepository implements UserRepository {
       googleId: user.googleId ?? undefined,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
-    });
+    })
   }
 }

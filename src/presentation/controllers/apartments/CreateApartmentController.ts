@@ -1,7 +1,7 @@
-import { Request, Response } from "express";
+import { Request, Response } from "express"
 
-import { CreateApartmentUseCase } from "@/application/use-cases/apartments/CreateApartmentUseCase";
-import { createApartmentSchema } from "@/presentation/schemas/apartments/createApartmentSchema";
+import { CreateApartmentUseCase } from "@/application/use-cases/apartments/CreateApartmentUseCase"
+import { createApartmentSchema } from "@/presentation/schemas/apartments/createApartmentSchema"
 
 export class CreateApartmentController {
   constructor(
@@ -9,13 +9,13 @@ export class CreateApartmentController {
   ) {}
 
   async handle(req: Request, res: Response) {
-    const data = createApartmentSchema.parse(req.body);
+    const data = createApartmentSchema.parse(req.body)
 
     const result = await this.createApartmentUseCase.execute({
       ...data,
       userId: req.userId,
-    });
+    })
 
-    return res.status(201).json(result);
+    return res.status(201).json(result)
   }
 }

@@ -1,11 +1,11 @@
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient } from "@prisma/client"
 import {
   Task,
   TaskRecurrence,
   TaskRoom,
   TaskStatus,
-} from "@/domain/entities/Task";
-import { TaskRepository } from "@/domain/repositories/TaskRepository";
+} from "@/domain/entities/Task"
+import { TaskRepository } from "@/domain/repositories/TaskRepository"
 
 export class PrismaTaskRepository implements TaskRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -26,19 +26,19 @@ export class PrismaTaskRepository implements TaskRepository {
         createdAt: task.createdAt,
         updatedAt: task.updatedAt,
       },
-    });
+    })
   }
 
   async findById(id: string): Promise<Task | null> {
     const task = await this.prisma.task.findUnique({
       where: {id},
-    });
+    })
 
     if (!task) {
-      return null;
+      return null
     }
 
-    return this.toDomain(task);
+    return this.toDomain(task)
   }
 
 
@@ -56,17 +56,17 @@ export class PrismaTaskRepository implements TaskRepository {
       orderBy: {
         startDate: "asc",
       },
-    });
+    })
 
-    return tasks.map((task) => this.toDomain(task));
+    return tasks.map((task) => this.toDomain(task))
   }
 
   async findByResponsibleMemberId(responsibleMemberId: string): Promise<Task[]> {
     const tasks = await this.prisma.task.findMany({
       where: {responsibleMemberId},
-    });
+    })
 
-    return tasks.map((task) => this.toDomain(task));
+    return tasks.map((task) => this.toDomain(task))
   }
 
   async update(task: Task): Promise<Task> {
@@ -81,7 +81,7 @@ export class PrismaTaskRepository implements TaskRepository {
         recurrence: task.recurrence,
         status: task.status,
       },
-    });
+    })
 
     return new Task({
       id: updatedTask.id,
@@ -97,29 +97,29 @@ export class PrismaTaskRepository implements TaskRepository {
       status: updatedTask.status as TaskStatus,
       createdAt: updatedTask.createdAt,
       updatedAt: updatedTask.updatedAt,
-    });
+    })
   }
 
   async delete(id: string): Promise<void> {
     await this.prisma.task.delete({
       where: {id},
-    });
+    })
   }
 
   private toDomain(task: {
-    id: string;
-    apartmentId: string;
-    responsibleMemberId: string | null;
-    createdByMemberId: string | null;
-    createdByName: string | null;
-    room: string;
-    description: string;
-    startDate: Date;
-    endDate: Date;
-    recurrence: string;
-    status: string;
-    createdAt: Date;
-    updatedAt: Date;
+    id: string
+    apartmentId: string
+    responsibleMemberId: string | null
+    createdByMemberId: string | null
+    createdByName: string | null
+    room: string
+    description: string
+    startDate: Date
+    endDate: Date
+    recurrence: string
+    status: string
+    createdAt: Date
+    updatedAt: Date
   }): Task {
     return new Task({
       id: task.id,
@@ -135,6 +135,6 @@ export class PrismaTaskRepository implements TaskRepository {
       status: task.status as TaskStatus,
       createdAt: task.createdAt,
       updatedAt: task.updatedAt,
-    });
+    })
   }
 }

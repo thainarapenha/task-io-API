@@ -1,6 +1,6 @@
+import { Request, Response } from "express"
 
-import { Request, Response } from "express";
-import { TransferApartmentAdminUseCase } from "@/application/use-cases/apartments/TransferApartmentAdminUseCase";
+import { TransferApartmentAdminUseCase } from "@/application/use-cases/apartments/TransferApartmentAdminUseCase"
 
 export class TransferApartmentAdminController {
   constructor(
@@ -8,13 +8,13 @@ export class TransferApartmentAdminController {
   ) {}
 
   async handle(req: Request, res: Response) {
-    const { newAdminId } = req.body;
+    const { newAdminId } = req.body
 
     await this.transferApartmentAdminUseCase.execute({
       userId: req.userId!,
       newAdminId,
-    });
+    })
 
-    return res.status(204).send();
+    return res.status(204).send()
   }
 }

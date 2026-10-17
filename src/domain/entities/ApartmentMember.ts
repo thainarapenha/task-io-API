@@ -1,42 +1,42 @@
-export type ApartmentMemberRole = "admin" | "member";
+export type ApartmentMemberRole = "admin" | "member"
 
 export interface ApartmentMemberProps {
-  id: string;
-  userId: string;
-  apartmentId: string;
-  role: ApartmentMemberRole;
-  createdAt: Date;
-  updatedAt: Date;
+  id: string
+  userId: string
+  apartmentId: string
+  role: ApartmentMemberRole
+  createdAt: Date
+  updatedAt: Date
 }
 
 export class ApartmentMember {
-  private readonly props: ApartmentMemberProps;
+  private readonly props: ApartmentMemberProps
 
   constructor(props: ApartmentMemberProps) {
-    this.props = props;
+    this.props = props
   }
 
   get id(): string {
-    return this.props.id;
+    return this.props.id
   }
 
   get userId(): string {
-    return this.props.userId;
+    return this.props.userId
   }
 
   get apartmentId(): string {
-    return this.props.apartmentId;
+    return this.props.apartmentId
   }
 
   get role(): ApartmentMemberRole {
-    return this.props.role;
+    return this.props.role
   }
 
   get createdAt(): Date {
-    return this.props.createdAt;
+    return this.props.createdAt
   }
 
   get updatedAt(): Date {
-    return this.props.updatedAt;
+    return this.props.updatedAt
   }
 }

@@ -1,23 +1,23 @@
-import { AppError } from "@/application/errors/AppError";
-import { ApartmentMemberRepository } from "@/domain/repositories/ApartmentMemberRepository";
-import { ApartmentRepository } from "@/domain/repositories/ApartmentRepository";
+import { AppError } from "@/application/errors/AppError"
+import { ApartmentMemberRepository } from "@/domain/repositories/ApartmentMemberRepository"
+import { ApartmentRepository } from "@/domain/repositories/ApartmentRepository"
 
 interface JoinApartmentRequest {
-  userId: string;
-  inviteCode: string;
+  userId: string
+  inviteCode: string
 }
 
 interface JoinApartmentResponse {
   apartment: {
-    id: string;
-    name: string;
-  };
+    id: string
+    name: string
+  }
   member: {
-    id: string;
-    userId: string;
-    apartmentId: string;
-    role: string;
-  };
+    id: string
+    userId: string
+    apartmentId: string
+    role: string
+  }
 }
 
 export class JoinApartmentUseCase {
@@ -26,41 +26,38 @@ export class JoinApartmentUseCase {
     private readonly apartmentMemberRepository: ApartmentMemberRepository,
   ) {}
 
-  async execute({
-    userId,
-    inviteCode,
-  }: JoinApartmentRequest): Promise<JoinApartmentResponse> {
+  async execute({userId, inviteCode}: JoinApartmentRequest): Promise<JoinApartmentResponse> {
     if (!userId) {
-      throw new AppError("User is required.", 401);
+      throw new AppError("User is required.", 401)
     }
 
-    const normalizedCode = inviteCode.trim().toUpperCase();
+    const normalizedCode = inviteCode.trim().toUpperCase()
 
     if (!normalizedCode) {
-      throw new AppError("Invite code is required.", 400);
+      throw new AppError("Invite code is required.", 400)
     }
 
     const existingMember =
-      await this.apartmentMemberRepository.findByUserId(userId);
+      await this.apartmentMemberRepository.findByUserId(userId)
 
     if (existingMember) {
       throw new AppError(
         "User is already associated with an apartment.",
         409,
-      );
+      )
     }
 
     const apartment =
-      await this.apartmentRepository.findByInviteCode(normalizedCode);
+      await this.apartmentRepository.findByInviteCode(normalizedCode)
 
     if (!apartment) {
-      throw new AppError("Invalid invite code.", 404);
+      throw new AppError("Invalid invite code.", 404)
     }
 
     const member = await this.apartmentMemberRepository.createMember(
       userId,
       apartment.id,
-    );
+    )
 
     return {
       apartment: {
@@ -73,6 +70,6 @@ export class JoinApartmentUseCase {
         apartmentId: member.apartmentId,
         role: member.role,
       },
-    };
+    }
   }
 }

@@ -1,7 +1,7 @@
-import { Request, Response } from "express";
+import { Request, Response } from "express"
 
-import { CreateTaskUseCase } from "@/application/use-cases/tasks/CreateTaskUseCase";
-import { createTaskSchema } from "@/presentation/schemas/tasks/createTaskSchema";
+import { CreateTaskUseCase } from "@/application/use-cases/tasks/CreateTaskUseCase"
+import { createTaskSchema } from "@/presentation/schemas/tasks/createTaskSchema"
 
 export class CreateTaskController {
   constructor(
@@ -9,13 +9,13 @@ export class CreateTaskController {
   ) {}
 
   async handle(req: Request, res: Response) {
-    const data = createTaskSchema.parse(req.body);
+    const data = createTaskSchema.parse(req.body)
 
     const task = await this.createTaskUseCase.execute({
       ...data,
       userId: req.userId,
-    });
+    })
 
-    return res.status(201).json(task);
+    return res.status(201).json(task)
   }
 }

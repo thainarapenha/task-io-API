@@ -1,6 +1,6 @@
+import { Request, Response } from "express"
 
-import { Request, Response } from "express";
-import { GetMyApartmentUseCase } from "@/application/use-cases/apartments/GetMyApartmentUseCase";
+import { GetMyApartmentUseCase } from "@/application/use-cases/apartments/GetMyApartmentUseCase"
 
 export class GetMyApartmentController {
   constructor(
@@ -10,8 +10,8 @@ export class GetMyApartmentController {
   async handle(req: Request, res: Response): Promise<Response> {
     const result = await this.getMyApartmentUseCase.execute({
       userId: req.userId,
-    });
+    })
 
-    return res.status(200).json(result);
+    return res.status(200).json(result)
   }
 }

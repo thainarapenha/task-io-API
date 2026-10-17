@@ -3,7 +3,7 @@ export class AppError extends Error {
     message: string,
     public readonly statusCode: number,
   ) {
-    super(message);
-    this.name = "AppError";
+    super(message)
+    this.name = "AppError"
   }
 }

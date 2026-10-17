@@ -1,14 +1,13 @@
-
-import { AppError } from "@/application/errors/AppError";
-import { ApartmentMemberRepository } from "@/domain/repositories/ApartmentMemberRepository";
-import { UserRepository } from "@/domain/repositories/UserRepository";
+import { AppError } from "@/application/errors/AppError"
+import { ApartmentMemberRepository } from "@/domain/repositories/ApartmentMemberRepository"
+import { UserRepository } from "@/domain/repositories/UserRepository"
 
 interface ApartmentMemberResponse {
-  id: string;
-  name: string;
-  email: string;
-  role: "admin" | "member";
-  createdAt: Date;
+  id: string
+  name: string
+  email: string
+  role: "admin" | "member"
+  createdAt: Date
 }
 
 export class ListApartmentMembersUseCase {
@@ -19,23 +18,23 @@ export class ListApartmentMembersUseCase {
 
   async execute(userId: string): Promise<ApartmentMemberResponse[]> {
     const currentMember =
-      await this.apartmentMemberRepository.findByUserId(userId);
+      await this.apartmentMemberRepository.findByUserId(userId)
 
     if (!currentMember) {
-      throw new AppError("User is not associated with an apartment.", 403);
+      throw new AppError("User is not associated with an apartment.", 403)
     }
 
     const members =
       await this.apartmentMemberRepository.findByApartmentId(
         currentMember.apartmentId,
-      );
+      )
 
     const membersWithUsers = await Promise.all(
       members.map(async (member) => {
-        const user = await this.userRepository.findByUserId(member.userId);
+        const user = await this.userRepository.findByUserId(member.userId)
 
         if (!user) {
-          throw new AppError("Member user not found.", 404);
+          throw new AppError("Member user not found.", 404)
         }
 
         return {
@@ -44,10 +43,10 @@ export class ListApartmentMembersUseCase {
           email: user.email,
           role: member.role,
           createdAt: member.createdAt,
-        };
+        }
       }),
-    );
+    )
 
-    return membersWithUsers;
+    return membersWithUsers
   }
 }

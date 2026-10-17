@@ -1,7 +1,7 @@
-import { Request, Response } from "express";
+import { Request, Response } from "express"
 
-import { JoinApartmentUseCase } from "@/application/use-cases/apartments/JoinApartmentUseCase";
-import { joinApartmentSchema } from "@/presentation/schemas/apartments/joinApartmentSchema";
+import { JoinApartmentUseCase } from "@/application/use-cases/apartments/JoinApartmentUseCase"
+import { joinApartmentSchema } from "@/presentation/schemas/apartments/joinApartmentSchema"
 
 export class JoinApartmentController {
   constructor(
@@ -9,13 +9,13 @@ export class JoinApartmentController {
   ) {}
 
   async handle(req: Request, res: Response): Promise<Response> {
-    const { inviteCode } = joinApartmentSchema.parse(req.body);
+    const { inviteCode } = joinApartmentSchema.parse(req.body)
 
     const result = await this.joinApartmentUseCase.execute({
       userId: req.userId,
       inviteCode,
-    });
+    })
 
-    return res.status(200).json(result);
+    return res.status(200).json(result)
   }
 }

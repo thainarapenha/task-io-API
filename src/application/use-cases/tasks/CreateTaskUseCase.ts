@@ -1,23 +1,23 @@
-import { AppError } from "@/application/errors/AppError";
-import { Task, TaskRecurrence, TaskRoom } from "@/domain/entities/Task";
-import { ApartmentMemberRepository } from "@/domain/repositories/ApartmentMemberRepository";
-import { TaskRepository } from "@/domain/repositories/TaskRepository";
+import { AppError } from "@/application/errors/AppError"
+import { Task, TaskRecurrence, TaskRoom } from "@/domain/entities/Task"
+import { ApartmentMemberRepository } from "@/domain/repositories/ApartmentMemberRepository"
+import { TaskRepository } from "@/domain/repositories/TaskRepository"
 
 interface CreateTaskRequest {
-  userId: string;
-  responsibleMemberId: string;
+  userId: string
+  responsibleMemberId: string
 
-  room: TaskRoom;
-  description: string;
+  room: TaskRoom
+  description: string
 
-  startDate: Date;
-  endDate: Date;
+  startDate: Date
+  endDate: Date
 
-  recurrence: TaskRecurrence;
+  recurrence: TaskRecurrence
 }
 
 interface CreateTaskResponse {
-  task: Task;
+  task: Task
 }
 
 export class CreateTaskUseCase {
@@ -35,51 +35,51 @@ export class CreateTaskUseCase {
       startDate,
       endDate,
       recurrence,
-    } = request;
+    } = request
 
     if (!userId) {
-      throw new AppError("User is required.", 401);
+      throw new AppError("User is required.", 401)
     }
 
     if (!responsibleMemberId) {
-      throw new AppError("Responsible member is required.", 400);
+      throw new AppError("Responsible member is required.", 400)
     }
 
     if (!description.trim()) {
-      throw new AppError("Task description is required.", 400);
+      throw new AppError("Task description is required.", 400)
     }
 
     if (startDate > endDate) {
       throw new AppError(
         "Start date cannot be greater than end date.",
         400,
-      );
+      )
     }
 
     const createdByMember =
-      await this.apartmentMemberRepository.findByUserId(userId);
+      await this.apartmentMemberRepository.findByUserId(userId)
 
     if (!createdByMember) {
       throw new AppError(
         "User is not associated with an apartment.",
         403,
-      );
+      )
     }
 
     const responsibleMember =
       await this.apartmentMemberRepository.findById(
         responsibleMemberId,
-      );
+      )
 
     if (!responsibleMember) {
-      throw new AppError("Responsible member not found.", 404);
+      throw new AppError("Responsible member not found.", 404)
     }
 
     if (responsibleMember.apartmentId !== createdByMember.apartmentId) {
       throw new AppError(
         "Responsible member does not belong to the apartment.",
         400,
-      );
+      )
     }
 
     const task = new Task({
@@ -101,12 +101,12 @@ export class CreateTaskUseCase {
 
       createdAt: new Date(),
       updatedAt: new Date(),
-    });
+    })
 
-    await this.taskRepository.create(task);
+    await this.taskRepository.create(task)
 
     return {
       task,
-    };
+    }
   }
 }
