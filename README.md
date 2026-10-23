@@ -143,25 +143,19 @@ Transfere a administração para outro membro do mesmo apartamento.
 ### POST /tasks
 ```
 {
-  "responsibleMemberId": "aaaa1111-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
   "room": "kitchen",
   "description": "Lavar a louça",
-  "startDate": "2026-09-28T18:00:00.000Z",
-  "endDate": "2026-09-28T19:00:00.000Z",
-  "recurrence": "single"
+  "scheduledDate": "2026-09-28",
+  "recurrenceIntervalWeeks": null
 }
 ```
 
 ### PATCH /tasks/:id
 ```
 {
-  "responsibleMemberId": "aaaa1111-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
   "room": "bathroom",
   "description": "Limpar o banheiro",
-  "startDate": "2026-09-28T18:00:00.000Z",
-  "endDate": "2026-09-28T19:00:00.000Z",
-  "recurrence": "weekly",
-  "status": "pending"
+  "recurrenceIntervalWeeks": 1
 }
 ```
 

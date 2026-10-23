@@ -1,140 +1,144 @@
 import { PrismaClient } from "@prisma/client"
 import {
+  RecurrenceIntervalWeeks,
   Task,
-  TaskRecurrence,
+  TaskOccurrence,
   TaskRoom,
-  TaskStatus,
 } from "@/domain/entities/Task"
 import { TaskRepository } from "@/domain/repositories/TaskRepository"
+import { addWeeks } from "@/application/services/taskDates"
 
 export class PrismaTaskRepository implements TaskRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async create(task: Task): Promise<void> {
-    await this.prisma.task.create({
+  async create(task: Task, firstScheduledDate: Date): Promise<TaskOccurrence> {
+    const created = await this.prisma.task.create({
       data: {
         id: task.id,
         apartmentId: task.apartmentId,
         responsibleMemberId: task.responsibleMemberId,
-        createdByMemberId: task.createdByMemberId,
         room: task.room,
         description: task.description,
-        startDate: task.startDate,
-        endDate: task.endDate,
-        recurrence: task.recurrence,
-        status: task.status,
-        createdAt: task.createdAt,
-        updatedAt: task.updatedAt,
+        recurrenceStartDate: firstScheduledDate,
+        recurrenceIntervalWeeks: task.recurrenceIntervalWeeks,
+        isActive: true,
+        occurrences: { create: { scheduledDate: firstScheduledDate } },
       },
+      include: { occurrences: true },
     })
+    return this.toOccurrence(created.occurrences[0])
   }
 
   async findById(id: string): Promise<Task | null> {
     const task = await this.prisma.task.findUnique({
-      where: {id},
+      where: { id, isActive: true },
+      include: { occurrences: { orderBy: { scheduledDate: "asc" } } },
     })
-
-    if (!task) {
-      return null
-    }
-
-    return this.toDomain(task)
+    return task ? this.toDomain(task) : null
   }
 
-
-  async findByApartmentId(apartmentId: string, startDate?: Date, endDate?: Date): Promise<Task[]> {
+  async findByApartmentId(apartmentId: string): Promise<Task[]> {
     const tasks = await this.prisma.task.findMany({
-      where: {
-        apartmentId,
-        ...(startDate && endDate
-          ? {
-              startDate: { lte: endDate },
-              endDate: { gte: startDate },
-            }
-          : {}),
-      },
-      orderBy: {
-        startDate: "asc",
-      },
+      where: { apartmentId, isActive: true },
+      include: { occurrences: { orderBy: { scheduledDate: "asc" } } },
+      orderBy: { createdAt: "asc" },
     })
-
     return tasks.map((task) => this.toDomain(task))
   }
 
   async findByResponsibleMemberId(responsibleMemberId: string): Promise<Task[]> {
     const tasks = await this.prisma.task.findMany({
-      where: {responsibleMemberId},
+      where: { responsibleMemberId, isActive: true },
+      include: { occurrences: { orderBy: { scheduledDate: "asc" } } },
     })
-
     return tasks.map((task) => this.toDomain(task))
   }
 
+  async ensureOccurrences(apartmentId: string, today: Date, windowEnd: Date): Promise<void> {
+    const tasks = await this.prisma.task.findMany({
+      where: { apartmentId, isActive: true, recurrenceIntervalWeeks: { not: null } },
+      include: { occurrences: { orderBy: { scheduledDate: "asc" } } },
+    })
+
+    for (const task of tasks) {
+      if (!task.recurrenceIntervalWeeks) continue
+      const dates: Date[] = []
+      let date = new Date(task.recurrenceStartDate)
+      while (date <= windowEnd) {
+        if (date >= today) dates.push(new Date(date))
+        date = addWeeks(date, task.recurrenceIntervalWeeks)
+      }
+      if (dates.length > 0) {
+        await this.prisma.taskOccurrence.createMany({
+          data: dates.map((scheduledDate) => ({ taskId: task.id, scheduledDate })),
+          skipDuplicates: true,
+        })
+      }
+    }
+  }
+
   async update(task: Task): Promise<Task> {
-    const updatedTask = await this.prisma.task.update({
-      where: {id: task.id},
+    const updated = await this.prisma.task.update({
+      where: { id: task.id },
       data: {
         responsibleMemberId: task.responsibleMemberId,
         room: task.room,
         description: task.description,
-        startDate: task.startDate,
-        endDate: task.endDate,
-        recurrence: task.recurrence,
-        status: task.status,
+        recurrenceIntervalWeeks: task.recurrenceIntervalWeeks,
       },
+      include: { occurrences: { orderBy: { scheduledDate: "asc" } } },
     })
-
-    return new Task({
-      id: updatedTask.id,
-      apartmentId: updatedTask.apartmentId,
-      responsibleMemberId: updatedTask.responsibleMemberId,
-      createdByMemberId: updatedTask.createdByMemberId,
-      createdByName: updatedTask.createdByName,
-      room: updatedTask.room as TaskRoom,
-      description: updatedTask.description,
-      startDate: updatedTask.startDate,
-      endDate: updatedTask.endDate,
-      recurrence: updatedTask.recurrence as TaskRecurrence,
-      status: updatedTask.status as TaskStatus,
-      createdAt: updatedTask.createdAt,
-      updatedAt: updatedTask.updatedAt,
-    })
+    return this.toDomain(updated)
   }
 
-  async delete(id: string): Promise<void> {
-    await this.prisma.task.delete({
-      where: {id},
+  async updateOccurrence(apartmentId: string, id: string, status: "pending" | "completed"): Promise<boolean> {
+    const result = await this.prisma.taskOccurrence.updateMany({
+      where: { id, task: { apartmentId, isActive: true } },
+      data: { status, completedAt: status === "completed" ? new Date() : null },
+    })
+    return result.count === 1
+  }
+
+  async deactivate(id: string): Promise<void> {
+    await this.prisma.task.update({ where: { id }, data: { isActive: false } })
+  }
+
+  private toOccurrence(occurrence: {
+    id: string; taskId: string; scheduledDate: Date; status: string
+    completedAt: Date | null; createdAt: Date; updatedAt: Date
+  }) {
+    return new TaskOccurrence({
+      id: occurrence.id,
+      taskId: occurrence.taskId,
+      scheduledDate: occurrence.scheduledDate,
+      status: occurrence.status === "completed" ? "completed" : "pending",
+      completedAt: occurrence.completedAt,
+      createdAt: occurrence.createdAt,
+      updatedAt: occurrence.updatedAt,
     })
   }
 
   private toDomain(task: {
-    id: string
-    apartmentId: string
-    responsibleMemberId: string | null
-    createdByMemberId: string | null
-    createdByName: string | null
-    room: string
-    description: string
-    startDate: Date
-    endDate: Date
-    recurrence: string
-    status: string
-    createdAt: Date
-    updatedAt: Date
+    id: string; apartmentId: string; responsibleMemberId: string | null
+    room: string; description: string; recurrenceStartDate: Date; recurrenceIntervalWeeks: number | null
+    isActive: boolean; createdAt: Date; updatedAt: Date
+    occurrences: Array<{
+      id: string; taskId: string; scheduledDate: Date; status: string
+      completedAt: Date | null; createdAt: Date; updatedAt: Date
+    }>
   }): Task {
     return new Task({
       id: task.id,
       apartmentId: task.apartmentId,
       responsibleMemberId: task.responsibleMemberId,
-      createdByMemberId: task.createdByMemberId,
-      createdByName: task.createdByName,
       room: task.room as TaskRoom,
       description: task.description,
-      startDate: task.startDate,
-      endDate: task.endDate,
-      recurrence: task.recurrence as TaskRecurrence,
-      status: task.status as TaskStatus,
+      recurrenceStartDate: task.recurrenceStartDate,
+      recurrenceIntervalWeeks: task.recurrenceIntervalWeeks as RecurrenceIntervalWeeks | null,
+      isActive: task.isActive,
       createdAt: task.createdAt,
       updatedAt: task.updatedAt,
+      occurrences: task.occurrences.map((occurrence) => this.toOccurrence(occurrence)),
     })
   }
 }

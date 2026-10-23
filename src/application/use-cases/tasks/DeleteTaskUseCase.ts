@@ -48,6 +48,6 @@ export class DeleteTaskUseCase {
       )
     }
 
-    await this.taskRepository.delete(taskId)
+    await this.taskRepository.deactivate(taskId)
   }
 }

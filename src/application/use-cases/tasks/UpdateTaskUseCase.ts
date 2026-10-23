@@ -1,129 +1,26 @@
 import { AppError } from "@/application/errors/AppError"
-import {
-  Task,
-  TaskRecurrence,
-  TaskRoom,
-  TaskStatus,
-} from "@/domain/entities/Task"
+import { generationWindow } from "@/application/services/taskDates"
 import { ApartmentMemberRepository } from "@/domain/repositories/ApartmentMemberRepository"
+import { Task, RecurrenceIntervalWeeks, TaskRoom } from "@/domain/entities/Task"
 import { TaskRepository } from "@/domain/repositories/TaskRepository"
 
-interface UpdateTaskRequest {
-  userId: string
-  taskId: string
-
-  responsibleMemberId: string
-  room: TaskRoom
-  description: string
-  startDate: Date
-  endDate: Date
-  recurrence: TaskRecurrence
-  status: TaskStatus
-}
-
 export class UpdateTaskUseCase {
-  constructor(
-    private readonly taskRepository: TaskRepository,
-    private readonly apartmentMemberRepository: ApartmentMemberRepository,
-  ) {}
-
-  async execute({
-    userId,
-    taskId,
-    responsibleMemberId,
-    room,
-    description,
-    startDate,
-    endDate,
-    recurrence,
-    status,
-  }: UpdateTaskRequest) {
-    if (!userId) {
-      throw new AppError("User is required.", 401)
-    }
-
-    if (!taskId) {
-      throw new AppError("Task is required.", 400)
-    }
-
-    if (!responsibleMemberId) {
-      throw new AppError("Responsible member is required.", 400)
-    }
-
-    if (!description.trim()) {
-      throw new AppError("Task description is required.", 400)
-    }
-
-    if (startDate > endDate) {
-      throw new AppError(
-        "Start date cannot be greater than end date.",
-        400,
-      )
-    }
-
-    const apartmentMember =
-      await this.apartmentMemberRepository.findByUserId(userId)
-
-    if (!apartmentMember) {
-      throw new AppError(
-        "User is not associated with an apartment.",
-        403,
-      )
-    }
-
-    const task = await this.taskRepository.findById(taskId)
-
-    if (!task) {
-      throw new AppError("Task not found.", 404)
-    }
-
-    if (task.apartmentId !== apartmentMember.apartmentId) {
-      throw new AppError(
-        "Task does not belong to the user's apartment.",
-        403,
-      )
-    }
-
-    const responsibleMember =
-      await this.apartmentMemberRepository.findById(
-        responsibleMemberId,
-      )
-
-    if (!responsibleMember) {
-      throw new AppError("Responsible member not found.", 404)
-    }
-
-    if (
-      responsibleMember.apartmentId !==
-      apartmentMember.apartmentId
-    ) {
-      throw new AppError(
-        "Responsible member does not belong to the apartment.",
-        400,
-      )
-    }
-
-    const updatedTask = new Task({
-      id: task.id,
-
-      apartmentId: task.apartmentId,
-      responsibleMemberId,
-      createdByMemberId: task.createdByMemberId,
-      createdByName: task.createdByName,
-
-      room,
-      description,
-
-      startDate,
-      endDate,
-
-      recurrence,
-      status,
-
-      createdAt: task.createdAt,
-      updatedAt: new Date(),
-    })
-
-    return this.taskRepository.update(updatedTask)
+  constructor(private readonly taskRepository: TaskRepository, private readonly apartmentMemberRepository: ApartmentMemberRepository) {}
+  async execute(request: { userId: string; taskId: string; room: TaskRoom; description: string; recurrenceIntervalWeeks: RecurrenceIntervalWeeks | null }) {
+    const member = await this.apartmentMemberRepository.findByUserId(request.userId)
+    if (!member) throw new AppError("User is not associated with an apartment.", 403)
+    const task = await this.taskRepository.findById(request.taskId)
+    if (!task) throw new AppError("Task not found.", 404)
+    if (task.apartmentId !== member.apartmentId) throw new AppError("Task does not belong to the user's apartment.", 403)
+    await this.taskRepository.update(new Task({
+      id: task.id, apartmentId: task.apartmentId, responsibleMemberId: task.responsibleMemberId,
+      room: request.room, description: request.description,
+      recurrenceStartDate: task.recurrenceStartDate,
+      recurrenceIntervalWeeks: request.recurrenceIntervalWeeks, isActive: task.isActive,
+      createdAt: task.createdAt, updatedAt: new Date(), occurrences: task.occurrences,
+    }))
+    const { today, end } = generationWindow()
+    await this.taskRepository.ensureOccurrences(member.apartmentId, today, end)
+    return (await this.taskRepository.findById(task.id)) as Task
   }
 }

@@ -1,22 +1,10 @@
 import { z } from "zod"
 
+const scheduledDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).transform((value) => new Date(`${value}T00:00:00.000Z`))
+
 export const createTaskSchema = z.object({
-  responsibleMemberId: z.string().min(1),
-
-  room: z.enum([
-    "living_room",
-    "kitchen",
-    "bedroom",
-    "bathroom",
-  ]),
-
+  room: z.enum(["living_room", "kitchen", "bedroom", "bathroom"]),
   description: z.string().trim().min(1),
-
-  startDate: z.coerce.date(),
-  endDate: z.coerce.date(),
-
-  recurrence: z.enum([
-    "single",
-    "weekly",
-  ]),
+  scheduledDate,
+  recurrenceIntervalWeeks: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]).nullable(),
 })

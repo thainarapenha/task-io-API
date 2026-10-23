@@ -2,6 +2,7 @@ import { Request, Response } from "express"
 
 import { UpdateTaskUseCase } from "@/application/use-cases/tasks/UpdateTaskUseCase"
 import { updateTaskSchema } from "@/presentation/schemas/tasks/updateTaskSchema"
+import { presentTask } from "@/presentation/presenters/taskPresenter"
 
 export class UpdateTaskController {
   constructor(
@@ -17,6 +18,6 @@ export class UpdateTaskController {
       taskId: req.params.id as string,
     })
 
-    return res.status(200).json(task)
+    return res.status(200).json(presentTask(task))
   }
 }
