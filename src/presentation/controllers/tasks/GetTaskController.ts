@@ -1,6 +1,7 @@
 import { Request, Response } from "express"
 
 import { GetTaskUseCase } from "@/application/use-cases/tasks/GetTaskUseCase"
+import { presentTask } from "@/presentation/presenters/taskPresenter"
 
 export class GetTaskController {
   constructor(
@@ -13,6 +14,6 @@ export class GetTaskController {
       taskId: req.params.id as string,
     })
 
-    return res.status(200).json(task)
+    return res.status(200).json(presentTask(task))
   }
 }

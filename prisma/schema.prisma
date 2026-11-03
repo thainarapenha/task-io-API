@@ -12,26 +12,24 @@ enum ApartmentMemberRole {
 }
 
 model User {
-  id           String   @id @default(uuid())
-  name         String
-  email        String   @unique
-  passwordHash String?
-  googleId     String?  @unique
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-
+  id              String           @id @default(uuid())
+  name            String
+  email           String           @unique
+  passwordHash    String?
+  googleId        String?          @unique
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
   apartmentMember ApartmentMember?
 }
 
 model Apartment {
-  id         String   @id @default(uuid())
+  id         String            @id @default(uuid())
   name       String
-  inviteCode String?  @unique
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  members ApartmentMember[]
-  tasks   Task[]
+  inviteCode String?           @unique
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+  members    ApartmentMember[]
+  tasks      Task[]
 }
 
 model ApartmentMember {
@@ -39,38 +37,41 @@ model ApartmentMember {
   userId      String              @unique
   apartmentId String
   role        ApartmentMemberRole @default(member)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user      User      @relation(fields: [userId], references: [id])
-  apartment Apartment @relation(fields: [apartmentId], references: [id])
-
-  responsibleTasks Task[] @relation("TaskResponsibleMember")
-  createdTasks     Task[] @relation("TaskCreatedByMember")
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+  user        User                @relation(fields: [userId], references: [id])
+  apartment   Apartment           @relation(fields: [apartmentId], references: [id])
+  tasks       Task[]              @relation("TaskResponsibleMember")
 }
 
 model Task {
-  id                  String @id @default(uuid())
-  apartmentId         String
-  responsibleMemberId String?
-  createdByMemberId   String?
-  createdByName       String?
+  id                      String           @id @default(uuid())
+  apartmentId             String
+  responsibleMemberId     String?
+  room                    String
+  description             String
+  recurrenceStartDate    DateTime
+  recurrenceIntervalWeeks Int?
+  isActive                Boolean          @default(true)
+  createdAt               DateTime         @default(now())
+  updatedAt               DateTime         @updatedAt
+  apartment               Apartment        @relation(fields: [apartmentId], references: [id])
+  responsibleMember       ApartmentMember? @relation("TaskResponsibleMember", fields: [responsibleMemberId], references: [id], onDelete: SetNull)
+  occurrences             TaskOccurrence[]
 
-  room        String
-  description String
+  @@index([apartmentId, isActive])
+  @@index([responsibleMemberId])
+}
 
-  startDate DateTime
-  endDate   DateTime
+model TaskOccurrence {
+  id            String    @id @default(uuid())
+  taskId        String
+  scheduledDate DateTime
+  status        String    @default("pending")
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  task          Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
 
-  recurrence String
-  status     String
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  apartment         Apartment       @relation(fields: [apartmentId], references: [id])
-
-  responsibleMember ApartmentMember? @relation("TaskResponsibleMember", fields: [responsibleMemberId], references: [id], onDelete: SetNull)
-  createdByMember   ApartmentMember? @relation("TaskCreatedByMember", fields: [createdByMemberId], references: [id], onDelete: SetNull)
+  @@unique([taskId, scheduledDate])
 }
