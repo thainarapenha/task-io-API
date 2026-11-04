@@ -3,6 +3,7 @@ import {
   RecurrenceIntervalWeeks,
   Task,
   TaskOccurrence,
+  TaskOccurrencePersistedStatus,
   TaskRoom,
 } from "@/domain/entities/Task"
 import { TaskRepository } from "@/domain/repositories/TaskRepository"
@@ -77,6 +78,69 @@ export class PrismaTaskRepository implements TaskRepository {
     }
   }
 
+  async cancelOccurrence(apartmentId: string, occurrenceId: string): Promise<boolean> {
+    const result = await this.prisma.taskOccurrence.updateMany({
+      where: {
+        id: occurrenceId,
+        status: "pending",
+        task: {
+          apartmentId,
+          isActive: true,
+          recurrenceIntervalWeeks: {
+            not: null,
+          },
+        },
+      },
+      data: {
+        status: "cancelled",
+      },
+    })
+
+    return result.count === 1
+  }
+
+  async endRecurrence(taskId: string, occurrenceId: string): Promise<boolean> {
+    return this.prisma.$transaction(async (tx) => {
+      const occurrence = await tx.taskOccurrence.findFirst({
+        where: {
+          id: occurrenceId,
+          taskId,
+          status: "pending",
+        },
+      })
+
+      if (!occurrence) {
+        return false
+      }
+
+      const updated = await tx.task.updateMany({
+        where: {
+          id: taskId,
+          isActive: true,
+        },
+        data: {
+          isActive: false,
+        },
+      })
+
+      if (updated.count !== 1) {
+        return false
+      }
+
+      await tx.taskOccurrence.deleteMany({
+        where: {
+          taskId,
+          scheduledDate: {
+            gte: occurrence.scheduledDate,
+          },
+          status: "pending",
+        },
+      })
+
+      return true
+    })
+  }
+
   async update(task: Task): Promise<Task> {
     const updated = await this.prisma.task.update({
       where: { id: task.id },
@@ -104,14 +168,19 @@ export class PrismaTaskRepository implements TaskRepository {
   }
 
   private toOccurrence(occurrence: {
-    id: string; taskId: string; scheduledDate: Date; status: string
-    completedAt: Date | null; createdAt: Date; updatedAt: Date
+    id: string
+    taskId: string
+    scheduledDate: Date
+    status: string
+    completedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
   }) {
     return new TaskOccurrence({
       id: occurrence.id,
       taskId: occurrence.taskId,
       scheduledDate: occurrence.scheduledDate,
-      status: occurrence.status === "completed" ? "completed" : "pending",
+      status: occurrence.status as TaskOccurrencePersistedStatus,
       completedAt: occurrence.completedAt,
       createdAt: occurrence.createdAt,
       updatedAt: occurrence.updatedAt,
@@ -138,7 +207,9 @@ export class PrismaTaskRepository implements TaskRepository {
       isActive: task.isActive,
       createdAt: task.createdAt,
       updatedAt: task.updatedAt,
-      occurrences: task.occurrences.map((occurrence) => this.toOccurrence(occurrence)),
+      occurrences: task.occurrences
+        .filter((occurrence) => occurrence.status !== "cancelled")
+        .map((occurrence) => this.toOccurrence(occurrence)),
     })
   }
 }

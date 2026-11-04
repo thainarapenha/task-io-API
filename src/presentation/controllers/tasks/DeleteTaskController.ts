@@ -11,6 +11,7 @@ export class DeleteTaskController {
     await this.deleteTaskUseCase.execute({
       userId: req.userId,
       taskId: req.params.id as string,
+      occurrenceId: req.params.occurrenceId as string,
     })
 
     return res.status(204).send()
