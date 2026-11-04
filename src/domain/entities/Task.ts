@@ -6,13 +6,22 @@ export type TaskRoom =
 
 export type RecurrenceIntervalWeeks = 1 | 2 | 3 | 4
 
-export type TaskStatus = "pending" | "completed" | "overdue"
+export type TaskStatus =
+  | "pending"
+  | "completed"
+  | "overdue"
+  | "cancelled"
+
+export type TaskOccurrencePersistedStatus =
+  | "pending"
+  | "completed"
+  | "cancelled"
 
 export interface TaskOccurrenceProps {
   id: string
   taskId: string
   scheduledDate: Date
-  status: "pending" | "completed"
+  status: TaskOccurrencePersistedStatus
   completedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -20,16 +29,42 @@ export interface TaskOccurrenceProps {
 
 export class TaskOccurrence {
   constructor(private readonly props: TaskOccurrenceProps) {}
-  get id() { return this.props.id }
-  get taskId() { return this.props.taskId }
-  get scheduledDate() { return this.props.scheduledDate }
-  get persistedStatus() { return this.props.status }
-  get completedAt() { return this.props.completedAt }
-  get createdAt() { return this.props.createdAt }
-  get updatedAt() { return this.props.updatedAt }
+
+  get id() {
+    return this.props.id
+  }
+
+  get taskId() {
+    return this.props.taskId
+  }
+
+  get scheduledDate() {
+    return this.props.scheduledDate
+  }
+
+  get persistedStatus() {
+    return this.props.status
+  }
+
+  get completedAt() {
+    return this.props.completedAt
+  }
+
+  get createdAt() {
+    return this.props.createdAt
+  }
+
+  get updatedAt() {
+    return this.props.updatedAt
+  }
+
   status(today: Date): TaskStatus {
+    if (this.props.status === "cancelled") return "cancelled"
     if (this.props.status === "completed") return "completed"
-    return this.props.scheduledDate < today ? "overdue" : "pending"
+
+    return this.props.scheduledDate < today
+      ? "overdue"
+      : "pending"
   }
 }
 
@@ -74,10 +109,21 @@ export class Task {
     return this.props.description
   }
 
-  get recurrenceStartDate(): Date { return this.props.recurrenceStartDate }
-  get recurrenceIntervalWeeks(): RecurrenceIntervalWeeks | null { return this.props.recurrenceIntervalWeeks }
-  get isActive(): boolean { return this.props.isActive }
-  get occurrences(): TaskOccurrence[] { return this.props.occurrences ?? [] }
+  get recurrenceStartDate(): Date {
+    return this.props.recurrenceStartDate
+  }
+
+  get recurrenceIntervalWeeks(): RecurrenceIntervalWeeks | null {
+    return this.props.recurrenceIntervalWeeks
+  }
+
+  get isActive(): boolean {
+    return this.props.isActive
+  }
+
+  get occurrences(): TaskOccurrence[] {
+    return this.props.occurrences ?? []
+  }
 
   get createdAt(): Date {
     return this.props.createdAt

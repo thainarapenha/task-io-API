@@ -9,6 +9,7 @@ import { GetMyApartmentUseCase } from "@/application/use-cases/apartments/GetMyA
 import { ListApartmentMembersUseCase } from "@/application/use-cases/apartments/ListApartmentMembersUseCase"
 import { RemoveApartmentMemberUseCase } from "@/application/use-cases/apartments/RemoveApartmentMemberUseCase"
 import { TransferApartmentAdminUseCase } from "@/application/use-cases/apartments/TransferApartmentAdminUseCase"
+import { CancelTaskOccurrenceUseCase } from "@/application/use-cases/tasks/CancelTaskOccurrenceUseCase"
 
 import { BcryptPasswordService } from "@/infrastructure/services/BcryptPasswordService"
 import { JwtTokenService } from "@/infrastructure/services/JwtTokenService"
@@ -35,6 +36,7 @@ import { GetMyApartmentController } from "@/presentation/controllers/apartments/
 import { ListApartmentMembersController } from "@/presentation/controllers/apartments/ListApartmentMembersController"
 import { RemoveApartmentMemberController } from "@/presentation/controllers/apartments/RemoveApartmentMemberController"
 import { TransferApartmentAdminController } from "@/presentation/controllers/apartments/TransferApartmentAdminController"
+import { CancelTaskOccurrenceController } from "@/presentation/controllers/tasks/CancelTaskOccurrenceController"
 
 import { errorHandler } from "@/presentation/middlewares/errorHandler"
 
@@ -67,6 +69,7 @@ const getTaskUseCase = new GetTaskUseCase(taskRepository, apartmentMemberReposit
 const updateTaskUseCase = new UpdateTaskUseCase(taskRepository, apartmentMemberRepository)
 const deleteTaskUseCase = new DeleteTaskUseCase(taskRepository, apartmentMemberRepository)
 const updateOccurrenceUseCase = new UpdateOccurrenceUseCase(taskRepository, apartmentMemberRepository)
+const cancelTaskOccurrenceUseCase = new CancelTaskOccurrenceUseCase(taskRepository,apartmentMemberRepository)
 const loginUseCase = new LoginUseCase(userRepository, passwordService, tokenService)
 const createApartmentUseCase = new CreateApartmentUseCase(apartmentRepository, apartmentMemberRepository)
 const registerUseCase = new RegisterUseCase(userRepository, passwordService)
@@ -82,6 +85,7 @@ const listTasksController = new ListTasksController(listTasksUseCase)
 const getTaskController = new GetTaskController(getTaskUseCase)
 const updateTaskController = new UpdateTaskController(updateTaskUseCase)
 const deleteTaskController = new DeleteTaskController(deleteTaskUseCase)
+const cancelTaskOccurrenceController = new CancelTaskOccurrenceController(cancelTaskOccurrenceUseCase)
 const updateOccurrenceController = new UpdateOccurrenceController(updateOccurrenceUseCase)
 const loginController = new LoginController(loginUseCase)
 const createApartmentController = new CreateApartmentController(createApartmentUseCase)
@@ -113,6 +117,7 @@ app.use(
     updateTaskController,
     deleteTaskController,
     updateOccurrenceController,
+    cancelTaskOccurrenceController,
   ),
 )
 
