@@ -5,7 +5,6 @@ import { TaskRepository } from "@/domain/repositories/TaskRepository"
 interface DeleteTaskRequest {
   userId: string
   taskId: string
-  occurrenceId: string
 }
 
 export class DeleteTaskUseCase {
@@ -17,14 +16,13 @@ export class DeleteTaskUseCase {
   async execute({
     userId,
     taskId,
-    occurrenceId,
   }: DeleteTaskRequest): Promise<void> {
     if (!userId) {
       throw new AppError("User is required.", 401)
     }
 
-    if (!taskId || !occurrenceId) {
-      throw new AppError("Task and occurrence are required.", 400)
+    if (!taskId) {
+      throw new AppError("Task is required.", 400)
     }
 
     const apartmentMember =
@@ -50,13 +48,13 @@ export class DeleteTaskUseCase {
       )
     }
 
-    const deleted = await this.taskRepository.endRecurrence(
+    const deleted = await this.taskRepository.delete(
       taskId,
-      occurrenceId,
+      apartmentMember.apartmentId,
     )
 
     if (!deleted) {
-      throw new AppError("Task occurrence not found.", 404)
+      throw new AppError("Task not found.", 404)
     }
   }
 }

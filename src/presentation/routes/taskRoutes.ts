@@ -6,7 +6,6 @@ import { GetTaskController } from "@/presentation/controllers/tasks/GetTaskContr
 import { UpdateTaskController } from "@/presentation/controllers/tasks/UpdateTaskController"
 import { DeleteTaskController } from "@/presentation/controllers/tasks/DeleteTaskController"
 import { UpdateOccurrenceController } from "@/presentation/controllers/tasks/UpdateOccurrenceController"
-import { CancelTaskOccurrenceController } from "@/presentation/controllers/tasks/CancelTaskOccurrenceController"
 
 export const taskRoutes = (
   createTaskController: CreateTaskController,
@@ -15,7 +14,6 @@ export const taskRoutes = (
   updateTaskController: UpdateTaskController,
   deleteTaskController: DeleteTaskController,
   updateOccurrenceController: UpdateOccurrenceController,
-  cancelTaskOccurrenceController: CancelTaskOccurrenceController,
 ) => {
   const router = Router()
 
@@ -51,7 +49,7 @@ export const taskRoutes = (
     }
   })
 
-  router.delete("/tasks/:id/occurrences/:occurrenceId", async (req, res, next) => {
+  router.delete("/tasks/:id", async (req, res, next) => {
       try {
         await deleteTaskController.handle(req, res)
       } catch (error) {
@@ -59,14 +57,6 @@ export const taskRoutes = (
       }
     },
   )
-
-  router.delete("/task-occurrences/:id", async (req, res, next) => {
-    try {
-      await cancelTaskOccurrenceController.handle(req, res)
-    } catch (error) {
-      next(error)
-    }
-  })
 
   router.post("/tasks", async(req, res, next) => {
     try {
