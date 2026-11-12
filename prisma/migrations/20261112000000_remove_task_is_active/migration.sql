@@ -9,6 +9,6 @@ WHERE "taskId" IN (
 DELETE FROM "Task"
 WHERE "isActive" = false;
 
-DROP INDEX "Task_apartmentId_isActive_idx";
+DROP INDEX IF EXISTS "Task_apartmentId_isActive_idx";
 
 ALTER TABLE "Task" DROP COLUMN "isActive";
