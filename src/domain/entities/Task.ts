@@ -106,7 +106,6 @@ interface TaskProps {
   description: string
   recurrenceStartDate: Date
   recurrenceIntervalWeeks: RecurrenceIntervalWeeks | null
-  isActive: boolean
   createdAt: Date
   updatedAt: Date
   occurrences?: TaskOccurrence[]
@@ -145,10 +144,6 @@ export class Task {
 
   get recurrenceIntervalWeeks(): RecurrenceIntervalWeeks | null {
     return this.props.recurrenceIntervalWeeks
-  }
-
-  get isActive(): boolean {
-    return this.props.isActive
   }
 
   get occurrences(): TaskOccurrence[] {

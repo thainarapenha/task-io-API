@@ -23,7 +23,6 @@ export class PrismaTaskRepository implements TaskRepository {
         description: task.description,
         recurrenceStartDate: firstScheduledDate,
         recurrenceIntervalWeeks: task.recurrenceIntervalWeeks,
-        isActive: true,
         occurrences: {
           create: {
             scheduledDate: firstScheduledDate,
@@ -43,7 +42,7 @@ export class PrismaTaskRepository implements TaskRepository {
 
   async findById(id: string): Promise<Task | null> {
     const task = await this.prisma.task.findUnique({
-      where: { id, isActive: true },
+      where: { id },
       include: { occurrences: { orderBy: { scheduledDate: "asc" } } },
     })
     return task ? this.toDomain(task) : null
@@ -51,7 +50,7 @@ export class PrismaTaskRepository implements TaskRepository {
 
   async findByApartmentId(apartmentId: string): Promise<Task[]> {
     const tasks = await this.prisma.task.findMany({
-      where: { apartmentId, isActive: true },
+      where: { apartmentId },
       include: { occurrences: { orderBy: { scheduledDate: "asc" } } },
       orderBy: { createdAt: "asc" },
     })
@@ -60,7 +59,7 @@ export class PrismaTaskRepository implements TaskRepository {
 
   async findByResponsibleMemberId(responsibleMemberId: string): Promise<Task[]> {
     const tasks = await this.prisma.task.findMany({
-      where: { responsibleMemberId, isActive: true },
+      where: { responsibleMemberId },
       include: { occurrences: { orderBy: { scheduledDate: "asc" } } },
     })
     return tasks.map((task) => this.toDomain(task))
@@ -68,7 +67,7 @@ export class PrismaTaskRepository implements TaskRepository {
 
   async ensureOccurrences(apartmentId: string, today: Date, windowEnd: Date): Promise<void> {
     const tasks = await this.prisma.task.findMany({
-      where: { apartmentId, isActive: true, recurrenceIntervalWeeks: { not: null } },
+      where: { apartmentId, recurrenceIntervalWeeks: { not: null } },
       include: {
         occurrences: { orderBy: { scheduledDate: "asc" } },
         responsibleMember: { include: { user: true } },
@@ -161,7 +160,7 @@ export class PrismaTaskRepository implements TaskRepository {
 
   async updateOccurrence(apartmentId: string, id: string, status: "pending" | "completed"): Promise<boolean> {
     const result = await this.prisma.taskOccurrence.updateMany({
-      where: { id, task: { apartmentId, isActive: true } },
+      where: { id, task: { apartmentId } },
       data: { status, completedAt: status === "completed" ? new Date() : null },
     })
     return result.count === 1
@@ -219,7 +218,7 @@ export class PrismaTaskRepository implements TaskRepository {
   private toDomain(task: {
     id: string; apartmentId: string; responsibleMemberId: string | null
     room: string; description: string; recurrenceStartDate: Date; recurrenceIntervalWeeks: number | null
-    isActive: boolean; createdAt: Date; updatedAt: Date
+    createdAt: Date; updatedAt: Date
     occurrences: Array<{
       id: string; taskId: string | null; scheduledDate: Date; status: string
       completedAt: Date | null; createdAt: Date; updatedAt: Date
@@ -236,7 +235,6 @@ export class PrismaTaskRepository implements TaskRepository {
       description: task.description,
       recurrenceStartDate: task.recurrenceStartDate,
       recurrenceIntervalWeeks: task.recurrenceIntervalWeeks as RecurrenceIntervalWeeks | null,
-      isActive: task.isActive,
       createdAt: task.createdAt,
       updatedAt: task.updatedAt,
       occurrences: task.occurrences

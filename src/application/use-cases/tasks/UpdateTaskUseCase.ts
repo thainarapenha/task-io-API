@@ -16,7 +16,7 @@ export class UpdateTaskUseCase {
       id: task.id, apartmentId: task.apartmentId, responsibleMemberId: task.responsibleMemberId,
       room: request.room, description: request.description,
       recurrenceStartDate: task.recurrenceStartDate,
-      recurrenceIntervalWeeks: request.recurrenceIntervalWeeks, isActive: task.isActive,
+      recurrenceIntervalWeeks: request.recurrenceIntervalWeeks,
       createdAt: task.createdAt, updatedAt: new Date(), occurrences: task.occurrences,
     }))
     const { today, end } = generationWindow()
