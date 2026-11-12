@@ -10,6 +10,12 @@ function presentOccurrence(occurrence: TaskOccurrence) {
     completedAt: occurrence.completedAt,
     createdAt: occurrence.createdAt,
     updatedAt: occurrence.updatedAt,
+    apartmentId: occurrence.apartmentId,
+    taskDescription: occurrence.taskDescription,
+    taskRoom: occurrence.taskRoom,
+    responsibleMemberIdSnapshot: occurrence.responsibleMemberIdSnapshot,
+    responsibleUserIdSnapshot: occurrence.responsibleUserIdSnapshot,
+    responsibleNameSnapshot: occurrence.responsibleNameSnapshot,
   }
 }
 

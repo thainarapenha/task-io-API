@@ -19,12 +19,18 @@ export type TaskOccurrencePersistedStatus =
 
 export interface TaskOccurrenceProps {
   id: string
-  taskId: string
+  taskId: string | null
   scheduledDate: Date
   status: TaskOccurrencePersistedStatus
   completedAt: Date | null
   createdAt: Date
   updatedAt: Date
+  apartmentId: string
+  taskDescription: string
+  taskRoom: TaskRoom
+  responsibleMemberIdSnapshot: string | null
+  responsibleUserIdSnapshot: string | null
+  responsibleNameSnapshot: string | null
 }
 
 export class TaskOccurrence {
@@ -36,6 +42,30 @@ export class TaskOccurrence {
 
   get taskId() {
     return this.props.taskId
+  }
+
+  get apartmentId() {
+    return this.props.apartmentId
+  }
+
+  get taskDescription() {
+    return this.props.taskDescription
+  }
+
+  get taskRoom() {
+    return this.props.taskRoom
+  }
+
+  get responsibleMemberIdSnapshot() {
+    return this.props.responsibleMemberIdSnapshot
+  }
+
+  get responsibleUserIdSnapshot() {
+    return this.props.responsibleUserIdSnapshot
+  }
+
+  get responsibleNameSnapshot() {
+    return this.props.responsibleNameSnapshot
   }
 
   get scheduledDate() {
