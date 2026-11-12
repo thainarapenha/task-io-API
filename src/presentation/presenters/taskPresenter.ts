@@ -28,7 +28,6 @@ export function presentTask(task: Task) {
     description: task.description,
     recurrenceStartDate: task.recurrenceStartDate.toISOString().slice(0, 10),
     recurrenceIntervalWeeks: task.recurrenceIntervalWeeks,
-    isActive: task.isActive,
     occurrences: task.occurrences.map(presentOccurrence),
     createdAt: task.createdAt,
     updatedAt: task.updatedAt,

@@ -27,7 +27,7 @@ export class CreateTaskUseCase {
       id: crypto.randomUUID(), apartmentId: member.apartmentId,
       responsibleMemberId: member.id, room, description,
       recurrenceStartDate: scheduledDate,
-      recurrenceIntervalWeeks, isActive: true,
+      recurrenceIntervalWeeks,
       createdAt: new Date(), updatedAt: new Date(),
     })
     const occurrence = await this.taskRepository.create(task, scheduledDate)

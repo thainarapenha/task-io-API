@@ -52,14 +52,12 @@ model Task {
   description             String
   recurrenceStartDate    DateTime
   recurrenceIntervalWeeks Int?
-  isActive                Boolean          @default(true)
   createdAt               DateTime         @default(now())
   updatedAt               DateTime         @updatedAt
   apartment               Apartment        @relation(fields: [apartmentId], references: [id])
   responsibleMember       ApartmentMember? @relation("TaskResponsibleMember", fields: [responsibleMemberId], references: [id], onDelete: SetNull)
   occurrences             TaskOccurrence[]
 
-  @@index([apartmentId, isActive])
   @@index([responsibleMemberId])
 }
 
