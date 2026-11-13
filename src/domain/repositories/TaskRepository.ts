@@ -19,7 +19,10 @@ export interface TaskRepository {
   create(task: Task, firstScheduledDate: Date): Promise<TaskOccurrence>
   findById(id: string): Promise<Task | null>
   findByApartmentId(apartmentId: string): Promise<Task[]>
-  findByResponsibleMemberId(responsibleMemberId: string): Promise<Task[]>
+  findByResponsibleMemberId(
+    responsibleMemberId: string,
+    apartmentId: string,
+  ): Promise<Task[]>
   findCompletedOccurrencesByApartmentId(
     apartmentId: string,
     filters: TaskHistoryFilters,

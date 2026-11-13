@@ -12,9 +12,28 @@ export class ListTaskHistoryUseCase {
     const member = await this.apartmentMemberRepository.findByUserId(userId)
     if (!member) throw new AppError("User is not associated with an apartment.", 403)
 
+    const responsibleMemberId = filters.responsibleMemberId ?? member.id
+
+    if (filters.responsibleMemberId) {
+      const responsibleMember = await this.apartmentMemberRepository.findById(
+        filters.responsibleMemberId,
+      )
+
+      if (!responsibleMember) {
+        throw new AppError("Apartment member not found.", 404)
+      }
+
+      if (responsibleMember.apartmentId !== member.apartmentId) {
+        throw new AppError(
+          "Member does not belong to your apartment.",
+          403,
+        )
+      }
+    }
+
     const result = await this.taskRepository.findCompletedOccurrencesByApartmentId(
       member.apartmentId,
-      filters,
+      { ...filters, responsibleMemberId },
     )
 
     return {

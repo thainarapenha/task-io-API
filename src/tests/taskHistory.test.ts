@@ -173,11 +173,83 @@ test("returns total pages from the use case", async () => {
     {
       findCompletedOccurrencesByApartmentId: async () => ({ items: [], total: 31 }),
     } as never,
-    { findByUserId: async () => ({ apartmentId: "apartment-1" }) } as never,
+    { findByUserId: async () => ({ id: "member-1", apartmentId: "apartment-1" }) } as never,
   )
 
   const result = await useCase.execute("user-1", { page: 2, limit: 30 })
   assert.equal(result.totalPages, 2)
+})
+
+test("defaults history to the authenticated member", async () => {
+  let receivedFilters: any
+  const useCase = new ListTaskHistoryUseCase(
+    {
+      findCompletedOccurrencesByApartmentId: async (_apartmentId: string, filters: any) => {
+        receivedFilters = filters
+        return { items: [], total: 0 }
+      },
+    } as never,
+    { findByUserId: async () => ({ id: "member-1", apartmentId: "apartment-1" }) } as never,
+  )
+
+  await useCase.execute("user-1", baseFilters)
+
+  assert.equal(receivedFilters.responsibleMemberId, "member-1")
+})
+
+test("allows history for another member in the authenticated apartment", async () => {
+  let receivedFilters: any
+  const useCase = new ListTaskHistoryUseCase(
+    {
+      findCompletedOccurrencesByApartmentId: async (_apartmentId: string, filters: any) => {
+        receivedFilters = filters
+        return { items: [], total: 0 }
+      },
+    } as never,
+    {
+      findByUserId: async () => ({ id: "member-1", apartmentId: "apartment-1" }),
+      findById: async () => ({ id: "member-2", apartmentId: "apartment-1" }),
+    } as never,
+  )
+
+  await useCase.execute("user-1", {
+    ...baseFilters,
+    responsibleMemberId: "member-2",
+  })
+
+  assert.equal(receivedFilters.responsibleMemberId, "member-2")
+})
+
+test("rejects a nonexistent history member filter", async () => {
+  const useCase = new ListTaskHistoryUseCase(
+    {} as never,
+    {
+      findByUserId: async () => ({ id: "member-1", apartmentId: "apartment-1" }),
+      findById: async () => null,
+    } as never,
+  )
+
+  await assert.rejects(
+    () => useCase.execute("user-1", { ...baseFilters, responsibleMemberId: "missing-member" }),
+    (error: Error & { statusCode?: number }) =>
+      error.message === "Apartment member not found." && error.statusCode === 404,
+  )
+})
+
+test("rejects a history member filter from another apartment", async () => {
+  const useCase = new ListTaskHistoryUseCase(
+    {} as never,
+    {
+      findByUserId: async () => ({ id: "member-1", apartmentId: "apartment-1" }),
+      findById: async () => ({ id: "member-2", apartmentId: "apartment-2" }),
+    } as never,
+  )
+
+  await assert.rejects(
+    () => useCase.execute("user-1", { ...baseFilters, responsibleMemberId: "member-2" }),
+    (error: Error & { statusCode?: number }) =>
+      error.message === "Member does not belong to your apartment." && error.statusCode === 403,
+  )
 })
 
 test("does not allow the client to choose the apartment", async () => {
@@ -189,7 +261,7 @@ test("does not allow the client to choose the apartment", async () => {
         return { items: [], total: 0 }
       },
     } as never,
-    { findByUserId: async () => ({ apartmentId: "authenticated-apartment" }) } as never,
+    { findByUserId: async () => ({ id: "member-1", apartmentId: "authenticated-apartment" }) } as never,
   )
 
   await useCase.execute("user-1", baseFilters)
