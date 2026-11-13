@@ -10,6 +10,9 @@ export class ListTasksUseCase {
     if (!member) throw new AppError("User is not associated with an apartment.", 403)
     const { today, end } = generationWindow()
     await this.taskRepository.ensureOccurrences(member.apartmentId, today, end)
-    return this.taskRepository.findByApartmentId(member.apartmentId)
+    return this.taskRepository.findByResponsibleMemberId(
+      member.id,
+      member.apartmentId,
+    )
   }
 }
