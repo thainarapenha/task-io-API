@@ -1,0 +1,178 @@
+import assert from "node:assert/strict"
+import test from "node:test"
+import { ListTaskHistoryUseCase } from "@/application/use-cases/tasks/ListTaskHistoryUseCase"
+import { PrismaTaskRepository } from "@/infrastructure/database/PrismaTaskRepository"
+import { presentTaskHistoryOccurrence } from "@/presentation/presenters/taskHistoryPresenter"
+
+const baseFilters = { page: 1, limit: 30 }
+
+function occurrenceRow(overrides: Record<string, unknown> = {}) {
+  return {
+    id: "occurrence-1",
+    taskId: null,
+    scheduledDate: new Date("2026-01-20T00:00:00.000Z"),
+    status: "completed",
+    completedAt: new Date("2026-01-20T18:30:00.000Z"),
+    createdAt: new Date("2026-01-19T00:00:00.000Z"),
+    updatedAt: new Date("2026-01-20T18:30:00.000Z"),
+    apartmentId: "apartment-1",
+    taskDescription: "Limpar a cozinha",
+    taskRoom: "kitchen",
+    responsibleMemberIdSnapshot: "member-1",
+    responsibleUserIdSnapshot: "user-1",
+    responsibleNameSnapshot: "Maria",
+    ...overrides,
+  }
+}
+
+function repositoryWithQueryCapture(rows = [occurrenceRow()]) {
+  let query: any
+  const prisma = {
+    taskOccurrence: {
+      findMany: async (args: unknown) => {
+        query = args
+        return rows
+      },
+      count: async () => rows.length,
+    },
+    $transaction: async (operations: Promise<unknown>[]) => Promise.all(operations),
+  }
+
+  return {
+    repository: new PrismaTaskRepository(prisma as never),
+    getQuery: () => query,
+  }
+}
+
+test("lists only completed occurrences scoped to the authenticated apartment", async () => {
+  const { repository, getQuery } = repositoryWithQueryCapture()
+  const result = await repository.findCompletedOccurrencesByApartmentId("apartment-1", baseFilters)
+
+  assert.equal(result.items.length, 1)
+  assert.deepEqual(getQuery().where, { apartmentId: "apartment-1", status: "completed" })
+  assert.equal(getQuery().skip, 0)
+  assert.equal(getQuery().take, 30)
+})
+
+test("does not use Task relation and includes an orphan occurrence", async () => {
+  const { repository } = repositoryWithQueryCapture([occurrenceRow({ taskId: null })])
+  const result = await repository.findCompletedOccurrencesByApartmentId("apartment-1", baseFilters)
+
+  assert.equal(result.items[0].taskId, null)
+})
+
+test("keeps the completed status predicate, excluding pending and cancelled records", async () => {
+  const { repository, getQuery } = repositoryWithQueryCapture()
+  await repository.findCompletedOccurrencesByApartmentId("apartment-1", baseFilters)
+
+  assert.equal(getQuery().where.status, "completed")
+  assert.equal(getQuery().where.task, undefined)
+})
+
+test("keeps completedAt null when no period filter is provided", async () => {
+  const { repository } = repositoryWithQueryCapture([occurrenceRow({ completedAt: null })])
+  const result = await repository.findCompletedOccurrencesByApartmentId("apartment-1", baseFilters)
+
+  assert.equal(result.items[0].completedAt, null)
+})
+
+test("filters by the completedAt period", async () => {
+  const { repository, getQuery } = repositoryWithQueryCapture()
+  const from = new Date("2026-01-01T00:00:00.000Z")
+  const to = new Date("2026-01-31T23:59:59.999Z")
+  await repository.findCompletedOccurrencesByApartmentId("apartment-1", { ...baseFilters, from, to })
+
+  assert.deepEqual(getQuery().where.completedAt, { gte: from, lte: to })
+})
+
+test("applies responsible member, room, and original task filters", async () => {
+  const { repository, getQuery } = repositoryWithQueryCapture()
+  await repository.findCompletedOccurrencesByApartmentId("apartment-1", {
+    ...baseFilters,
+    responsibleMemberId: "member-1",
+    room: "kitchen",
+    taskId: "task-1",
+  })
+
+  assert.equal(getQuery().where.responsibleMemberIdSnapshot, "member-1")
+  assert.equal(getQuery().where.taskRoom, "kitchen")
+  assert.equal(getQuery().where.taskId, "task-1")
+})
+
+test("uses database ordering and pagination", async () => {
+  const { repository, getQuery } = repositoryWithQueryCapture()
+  await repository.findCompletedOccurrencesByApartmentId("apartment-1", { page: 2, limit: 10 })
+
+  assert.deepEqual(getQuery().orderBy, [
+    { completedAt: { sort: "desc", nulls: "last" } },
+    { scheduledDate: "desc" },
+  ])
+  assert.equal(getQuery().skip, 10)
+  assert.equal(getQuery().take, 10)
+})
+
+test("returns total pages from the use case", async () => {
+  const useCase = new ListTaskHistoryUseCase(
+    {
+      findCompletedOccurrencesByApartmentId: async () => ({ items: [], total: 31 }),
+    } as never,
+    { findByUserId: async () => ({ apartmentId: "apartment-1" }) } as never,
+  )
+
+  const result = await useCase.execute("user-1", { page: 2, limit: 30 })
+  assert.equal(result.totalPages, 2)
+})
+
+test("does not allow the client to choose the apartment", async () => {
+  const received: unknown[] = []
+  const useCase = new ListTaskHistoryUseCase(
+    {
+      findCompletedOccurrencesByApartmentId: async (apartmentId: string) => {
+        received.push(apartmentId)
+        return { items: [], total: 0 }
+      },
+    } as never,
+    { findByUserId: async () => ({ apartmentId: "authenticated-apartment" }) } as never,
+  )
+
+  await useCase.execute("user-1", baseFilters)
+  assert.deepEqual(received, ["authenticated-apartment"])
+})
+
+test("rejects users without an apartment membership", async () => {
+  const useCase = new ListTaskHistoryUseCase({} as never, { findByUserId: async () => null } as never)
+
+  await assert.rejects(
+    () => useCase.execute("user-1", baseFilters),
+    (error: Error & { statusCode?: number }) => error.statusCode === 403,
+  )
+})
+
+test("presents snapshot fields while preserving nullable taskId and completedAt", () => {
+  const result = presentTaskHistoryOccurrence({
+    id: "occurrence-1",
+    taskId: null,
+    scheduledDate: new Date("2026-01-20T00:00:00.000Z"),
+    status: "completed",
+    completedAt: null,
+    createdAt: new Date("2026-01-19T00:00:00.000Z"),
+    updatedAt: new Date("2026-01-20T00:00:00.000Z"),
+    apartmentId: "apartment-1",
+    taskDescription: "Limpar a cozinha",
+    taskRoom: "kitchen",
+    responsibleMemberIdSnapshot: "member-1",
+    responsibleUserIdSnapshot: "user-1",
+    responsibleNameSnapshot: "Maria",
+  } as never)
+
+  assert.deepEqual(result, {
+    id: "occurrence-1",
+    taskId: null,
+    description: "Limpar a cozinha",
+    room: "kitchen",
+    responsible: { memberId: "member-1", userId: "user-1", name: "Maria" },
+    apartmentId: "apartment-1",
+    scheduledDate: "2026-01-20",
+    completedAt: null,
+  })
+})

@@ -26,6 +26,8 @@ import { GetTaskController } from "@/presentation/controllers/tasks/GetTaskContr
 import { UpdateTaskController } from "@/presentation/controllers/tasks/UpdateTaskController"
 import { DeleteTaskController } from "@/presentation/controllers/tasks/DeleteTaskController"
 import { UpdateOccurrenceController } from "@/presentation/controllers/tasks/UpdateOccurrenceController"
+import { ListTaskHistoryController } from "@/presentation/controllers/tasks/ListTaskHistoryController"
+import { ListTaskHistoryUseCase } from "@/application/use-cases/tasks/ListTaskHistoryUseCase"
 import { UpdateOccurrenceUseCase } from "@/application/use-cases/tasks/UpdateOccurrenceUseCase"
 import { CreateApartmentController } from "@/presentation/controllers/apartments/CreateApartmentController"
 import { RegisterController } from "@/presentation/controllers/auth/RegisterController"
@@ -67,6 +69,7 @@ const getTaskUseCase = new GetTaskUseCase(taskRepository, apartmentMemberReposit
 const updateTaskUseCase = new UpdateTaskUseCase(taskRepository, apartmentMemberRepository)
 const deleteTaskUseCase = new DeleteTaskUseCase(taskRepository, apartmentMemberRepository)
 const updateOccurrenceUseCase = new UpdateOccurrenceUseCase(taskRepository, apartmentMemberRepository)
+const listTaskHistoryUseCase = new ListTaskHistoryUseCase(taskRepository, apartmentMemberRepository)
 const loginUseCase = new LoginUseCase(userRepository, passwordService, tokenService)
 const createApartmentUseCase = new CreateApartmentUseCase(apartmentRepository, apartmentMemberRepository)
 const registerUseCase = new RegisterUseCase(userRepository, passwordService)
@@ -83,6 +86,7 @@ const getTaskController = new GetTaskController(getTaskUseCase)
 const updateTaskController = new UpdateTaskController(updateTaskUseCase)
 const deleteTaskController = new DeleteTaskController(deleteTaskUseCase)
 const updateOccurrenceController = new UpdateOccurrenceController(updateOccurrenceUseCase)
+const listTaskHistoryController = new ListTaskHistoryController(listTaskHistoryUseCase)
 const loginController = new LoginController(loginUseCase)
 const createApartmentController = new CreateApartmentController(createApartmentUseCase)
 const registerController = new RegisterController(registerUseCase)
@@ -113,6 +117,7 @@ app.use(
     updateTaskController,
     deleteTaskController,
     updateOccurrenceController,
+    listTaskHistoryController,
   ),
 )
 

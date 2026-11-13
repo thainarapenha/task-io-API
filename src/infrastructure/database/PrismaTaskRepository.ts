@@ -6,7 +6,11 @@ import {
   TaskOccurrencePersistedStatus,
   TaskRoom,
 } from "@/domain/entities/Task"
-import { TaskRepository } from "@/domain/repositories/TaskRepository"
+import {
+  PaginatedTaskOccurrences,
+  TaskHistoryFilters,
+  TaskRepository,
+} from "@/domain/repositories/TaskRepository"
 import { addWeeks } from "@/application/services/taskDates"
 
 export class PrismaTaskRepository implements TaskRepository {
@@ -63,6 +67,47 @@ export class PrismaTaskRepository implements TaskRepository {
       include: { occurrences: { orderBy: { scheduledDate: "asc" } } },
     })
     return tasks.map((task) => this.toDomain(task))
+  }
+
+  async findCompletedOccurrencesByApartmentId(
+    apartmentId: string,
+    filters: TaskHistoryFilters,
+  ): Promise<PaginatedTaskOccurrences> {
+    const completedAt = filters.from || filters.to
+      ? {
+          ...(filters.from ? { gte: filters.from } : {}),
+          ...(filters.to ? { lte: filters.to } : {}),
+        }
+      : undefined
+
+    const where = {
+      apartmentId,
+      status: "completed",
+      ...(completedAt ? { completedAt } : {}),
+      ...(filters.responsibleMemberId
+        ? { responsibleMemberIdSnapshot: filters.responsibleMemberId }
+        : {}),
+      ...(filters.room ? { taskRoom: filters.room } : {}),
+      ...(filters.taskId ? { taskId: filters.taskId } : {}),
+    }
+
+    const [occurrences, total] = await this.prisma.$transaction([
+      this.prisma.taskOccurrence.findMany({
+        where,
+        orderBy: [
+          { completedAt: { sort: "desc", nulls: "last" } },
+          { scheduledDate: "desc" },
+        ],
+        skip: (filters.page - 1) * filters.limit,
+        take: filters.limit,
+      }),
+      this.prisma.taskOccurrence.count({ where }),
+    ])
+
+    return {
+      items: occurrences.map((occurrence) => this.toOccurrence(occurrence)),
+      total,
+    }
   }
 
   async ensureOccurrences(apartmentId: string, today: Date, windowEnd: Date): Promise<void> {

@@ -6,6 +6,7 @@ import { GetTaskController } from "@/presentation/controllers/tasks/GetTaskContr
 import { UpdateTaskController } from "@/presentation/controllers/tasks/UpdateTaskController"
 import { DeleteTaskController } from "@/presentation/controllers/tasks/DeleteTaskController"
 import { UpdateOccurrenceController } from "@/presentation/controllers/tasks/UpdateOccurrenceController"
+import { ListTaskHistoryController } from "@/presentation/controllers/tasks/ListTaskHistoryController"
 
 export const taskRoutes = (
   createTaskController: CreateTaskController,
@@ -14,12 +15,21 @@ export const taskRoutes = (
   updateTaskController: UpdateTaskController,
   deleteTaskController: DeleteTaskController,
   updateOccurrenceController: UpdateOccurrenceController,
+  listTaskHistoryController: ListTaskHistoryController,
 ) => {
   const router = Router()
 
   router.get("/tasks", async(req, res, next) => {
     try {
       await listTasksController.handle(req, res)
+    } catch (error) {
+      next(error)
+    }
+  })
+
+  router.get("/task-occurrences/history", async (req, res, next) => {
+    try {
+      await listTaskHistoryController.handle(req, res)
     } catch (error) {
       next(error)
     }
