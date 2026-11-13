@@ -5,7 +5,7 @@
   "main": "dist/main/server.js",
   "scripts": {
     "dev": "tsx watch src/main/server.ts",
-    "test": "node --import tsx --test src/tests/taskDates.test.ts src/tests/taskUseCases.test.ts src/tests/taskHistory.test.ts",
+    "test": "node --import tsx --test src/tests/taskDates.test.ts src/tests/taskUseCases.test.ts src/tests/taskHistory.test.ts src/tests/getAuthenticatedUserUseCase.test.ts",
     "build": "tsc && tsc-alias",
     "start": "node dist/main/server.js"
   },
