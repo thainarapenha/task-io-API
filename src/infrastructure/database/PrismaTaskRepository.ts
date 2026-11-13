@@ -73,7 +73,7 @@ export class PrismaTaskRepository implements TaskRepository {
     apartmentId: string,
     filters: TaskHistoryFilters,
   ): Promise<PaginatedTaskOccurrences> {
-    const completedAt = filters.from || filters.to
+    const scheduledDate = filters.from || filters.to
       ? {
           ...(filters.from ? { gte: filters.from } : {}),
           ...(filters.to ? { lte: filters.to } : {}),
@@ -83,7 +83,7 @@ export class PrismaTaskRepository implements TaskRepository {
     const where = {
       apartmentId,
       status: "completed",
-      ...(completedAt ? { completedAt } : {}),
+      ...(scheduledDate ? { scheduledDate } : {}),
       ...(filters.responsibleMemberId
         ? { responsibleMemberIdSnapshot: filters.responsibleMemberId }
         : {}),
@@ -94,10 +94,7 @@ export class PrismaTaskRepository implements TaskRepository {
     const [occurrences, total] = await this.prisma.$transaction([
       this.prisma.taskOccurrence.findMany({
         where,
-        orderBy: [
-          { completedAt: { sort: "desc", nulls: "last" } },
-          { scheduledDate: "desc" },
-        ],
+        orderBy: { scheduledDate: "desc" },
         skip: (filters.page - 1) * filters.limit,
         take: filters.limit,
       }),

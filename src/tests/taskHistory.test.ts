@@ -27,13 +27,22 @@ function occurrenceRow(overrides: Record<string, unknown> = {}) {
 
 function repositoryWithQueryCapture(rows = [occurrenceRow()]) {
   let query: any
+
+  const matchesWhere = (row: ReturnType<typeof occurrenceRow>, where: any) => {
+    const range = where.scheduledDate
+    if (!range) return true
+    if (range.gte && row.scheduledDate < range.gte) return false
+    if (range.lte && row.scheduledDate > range.lte) return false
+    return true
+  }
+
   const prisma = {
     taskOccurrence: {
       findMany: async (args: unknown) => {
         query = args
-        return rows
+        return rows.filter((row) => matchesWhere(row, (args as any).where))
       },
-      count: async () => rows.length,
+      count: async () => rows.filter((row) => matchesWhere(row, query.where)).length,
     },
     $transaction: async (operations: Promise<unknown>[]) => Promise.all(operations),
   }
@@ -76,13 +85,64 @@ test("keeps completedAt null when no period filter is provided", async () => {
   assert.equal(result.items[0].completedAt, null)
 })
 
-test("filters by the completedAt period", async () => {
+test("filters by the scheduledDate period", async () => {
   const { repository, getQuery } = repositoryWithQueryCapture()
   const from = new Date("2026-01-01T00:00:00.000Z")
   const to = new Date("2026-01-31T23:59:59.999Z")
   await repository.findCompletedOccurrencesByApartmentId("apartment-1", { ...baseFilters, from, to })
 
-  assert.deepEqual(getQuery().where.completedAt, { gte: from, lte: to })
+  assert.deepEqual(getQuery().where.scheduledDate, { gte: from, lte: to })
+})
+
+test("supports a single scheduled day with inclusive boundaries", async () => {
+  const { repository, getQuery } = repositoryWithQueryCapture()
+  const from = new Date("2026-11-04T00:00:00.000Z")
+  const to = new Date("2026-11-04T23:59:59.999Z")
+  await repository.findCompletedOccurrencesByApartmentId("apartment-1", { ...baseFilters, from, to })
+
+  assert.deepEqual(getQuery().where.scheduledDate, { gte: from, lte: to })
+})
+
+test("finds an occurrence by scheduled date, not by completed date", async () => {
+  const row = occurrenceRow({
+    scheduledDate: new Date("2026-11-04T00:00:00.000Z"),
+    completedAt: new Date("2026-11-05T18:30:00.000Z"),
+  })
+  const repository = repositoryWithQueryCapture([row]).repository
+
+  const scheduledDay = await repository.findCompletedOccurrencesByApartmentId("apartment-1", {
+    ...baseFilters,
+    from: new Date("2026-11-04T00:00:00.000Z"),
+    to: new Date("2026-11-04T23:59:59.999Z"),
+  })
+  const completedDay = await repository.findCompletedOccurrencesByApartmentId("apartment-1", {
+    ...baseFilters,
+    from: new Date("2026-11-05T00:00:00.000Z"),
+    to: new Date("2026-11-05T23:59:59.999Z"),
+  })
+
+  assert.equal(scheduledDay.items.length, 1)
+  assert.equal(completedDay.items.length, 0)
+})
+
+test("supports only from and only to scheduled-date filters", async () => {
+  const fromQuery = repositoryWithQueryCapture()
+  await fromQuery.repository.findCompletedOccurrencesByApartmentId("apartment-1", {
+    ...baseFilters,
+    from: new Date("2026-11-04T00:00:00.000Z"),
+  })
+  assert.deepEqual(fromQuery.getQuery().where.scheduledDate, {
+    gte: new Date("2026-11-04T00:00:00.000Z"),
+  })
+
+  const toQuery = repositoryWithQueryCapture()
+  await toQuery.repository.findCompletedOccurrencesByApartmentId("apartment-1", {
+    ...baseFilters,
+    to: new Date("2026-11-06T23:59:59.999Z"),
+  })
+  assert.deepEqual(toQuery.getQuery().where.scheduledDate, {
+    lte: new Date("2026-11-06T23:59:59.999Z"),
+  })
 })
 
 test("applies responsible member, room, and original task filters", async () => {
@@ -103,10 +163,7 @@ test("uses database ordering and pagination", async () => {
   const { repository, getQuery } = repositoryWithQueryCapture()
   await repository.findCompletedOccurrencesByApartmentId("apartment-1", { page: 2, limit: 10 })
 
-  assert.deepEqual(getQuery().orderBy, [
-    { completedAt: { sort: "desc", nulls: "last" } },
-    { scheduledDate: "desc" },
-  ])
+  assert.deepEqual(getQuery().orderBy, { scheduledDate: "desc" })
   assert.equal(getQuery().skip, 10)
   assert.equal(getQuery().take, 10)
 })
@@ -137,6 +194,22 @@ test("does not allow the client to choose the apartment", async () => {
 
   await useCase.execute("user-1", baseFilters)
   assert.deepEqual(received, ["authenticated-apartment"])
+})
+
+test("combines scheduled-date and responsible-member filters", async () => {
+  const { repository, getQuery } = repositoryWithQueryCapture()
+  await repository.findCompletedOccurrencesByApartmentId("apartment-1", {
+    ...baseFilters,
+    from: new Date("2026-11-04T00:00:00.000Z"),
+    to: new Date("2026-11-06T23:59:59.999Z"),
+    responsibleMemberId: "member-1",
+  })
+
+  assert.deepEqual(getQuery().where.scheduledDate, {
+    gte: new Date("2026-11-04T00:00:00.000Z"),
+    lte: new Date("2026-11-06T23:59:59.999Z"),
+  })
+  assert.equal(getQuery().where.responsibleMemberIdSnapshot, "member-1")
 })
 
 test("rejects users without an apartment membership", async () => {
