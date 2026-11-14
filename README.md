@@ -58,7 +58,7 @@ Repositório: [Organizamuus](https://github.com/thainarapenha/organizamuus)
 
 ##  O que falta com prioridade:
 - [ ] Recuperação de senha
-- [ ] Alteração de senha
+- [x] Alteração de senha
 
 ##  O que falta sem prioridade:
 - [ ] Notificações
@@ -84,6 +84,7 @@ Repositório: [Organizamuus](https://github.com/thainarapenha/organizamuus)
 | Métodos |  Rotas          |  Descrição                                   |
 | ------- | :-------------: | :------------------------------------------: |
 | GET     |  /users/me      |   Consulta os dados do usuário autenticado   |
+| PATCH   |  /users/me/password | Altera a senha do usuário autenticado      |
 
 ###  Apartamentos
 | Métodos | Rotas                          | Descrição                                                              |
@@ -163,6 +164,15 @@ Transfere a administração para outro membro do mesmo apartamento.
 
 ### DELETE /apartments/membership
 Não exige corpo ou parâmetros. O apartamento e a associação são identificados pelo usuário autenticado. Em caso de sucesso, retorna `204 No Content`.
+
+### PATCH /users/me/password
+```json
+{
+  "currentPassword": "senha_atual",
+  "newPassword": "nova_senha"
+}
+```
+Retorna `204 No Content` em caso de sucesso. A nova senha deve ter entre 8 caracteres e 72 bytes em UTF-8.
 
 ### POST /tasks
 ```

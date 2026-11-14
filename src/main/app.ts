@@ -40,6 +40,7 @@ import { RemoveApartmentMemberController } from "@/presentation/controllers/apar
 import { TransferApartmentAdminController } from "@/presentation/controllers/apartments/TransferApartmentAdminController"
 import { LeaveApartmentController } from "@/presentation/controllers/apartments/LeaveApartmentController"
 import { GetAuthenticatedUserController } from "@/presentation/controllers/users/GetAuthenticatedUserController"
+import { ChangePasswordController } from "@/presentation/controllers/users/ChangePasswordController"
 
 import { errorHandler } from "@/presentation/middlewares/errorHandler"
 
@@ -52,6 +53,7 @@ import { CreateApartmentUseCase } from "@/application/use-cases/apartments/Creat
 import { RegisterUseCase } from "@/application/use-cases/auth/RegisterUseCase"
 import { JoinApartmentUseCase } from "@/application/use-cases/apartments/JoinApartmentUseCase"
 import { GetAuthenticatedUserUseCase } from "@/application/use-cases/users/GetAuthenticatedUserUseCase"
+import { ChangePasswordUseCase } from "@/application/use-cases/users/ChangePasswordUseCase"
 
 import { apartmentRoutes } from "@/presentation/routes/apartmentRoutes"
 import { userRoutes } from "@/presentation/routes/userRoutes"
@@ -86,6 +88,7 @@ const removeApartmentMemberUseCase = new RemoveApartmentMemberUseCase(apartmentM
 const transferApartmentAdminUseCase = new TransferApartmentAdminUseCase(apartmentMemberRepository)
 const leaveApartmentUseCase = new LeaveApartmentUseCase(apartmentMemberRepository)
 const getAuthenticatedUserUseCase = new GetAuthenticatedUserUseCase(userRepository)
+const changePasswordUseCase = new ChangePasswordUseCase(userRepository, passwordService)
 
 const createTaskController = new CreateTaskController(createTaskUseCase)
 const listTasksController = new ListTasksController(listTasksUseCase)
@@ -105,12 +108,13 @@ const removeApartmentMemberController = new RemoveApartmentMemberController(remo
 const transferApartmentAdminController = new TransferApartmentAdminController(transferApartmentAdminUseCase)
 const leaveApartmentController = new LeaveApartmentController(leaveApartmentUseCase)
 const getAuthenticatedUserController = new GetAuthenticatedUserController(getAuthenticatedUserUseCase)
+const changePasswordController = new ChangePasswordController(changePasswordUseCase)
 
 app.use(authRoutes(loginController, registerController))
 
 app.use(
   authMiddleware(tokenService),
-  userRoutes(getAuthenticatedUserController),
+  userRoutes(getAuthenticatedUserController, changePasswordController),
 )
 
 app.use(
