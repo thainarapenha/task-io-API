@@ -7,6 +7,7 @@ import { GetMyApartmentController } from "@/presentation/controllers/apartments/
 import { ListApartmentMembersController } from "@/presentation/controllers/apartments/ListApartmentMembersController"
 import { RemoveApartmentMemberController } from "@/presentation/controllers/apartments/RemoveApartmentMemberController"
 import { TransferApartmentAdminController } from "@/presentation/controllers/apartments/TransferApartmentAdminController"
+import { LeaveApartmentController } from "@/presentation/controllers/apartments/LeaveApartmentController"
 
 export const apartmentRoutes = (
   createApartmentController: CreateApartmentController,
@@ -16,6 +17,7 @@ export const apartmentRoutes = (
   listApartmentMembersController: ListApartmentMembersController,
   removeApartmentMemberController: RemoveApartmentMemberController,
   transferApartmentAdminController: TransferApartmentAdminController,
+  leaveApartmentController: LeaveApartmentController,
 ) => {
   const router = Router()
 
@@ -67,13 +69,21 @@ export const apartmentRoutes = (
     }
   })
 
-    router.patch("/apartments/admin", async (req, res, next) => {
-      try {
-        await transferApartmentAdminController.handle(req, res)
-      } catch (error) {
-        next(error)
-      }
-    })
+  router.delete("/apartments/membership", async (req, res, next) => {
+    try {
+      await leaveApartmentController.handle(req, res)
+    } catch (error) {
+      next(error)
+    }
+  })
+
+  router.patch("/apartments/admin", async (req, res, next) => {
+    try {
+      await transferApartmentAdminController.handle(req, res)
+    } catch (error) {
+      next(error)
+    }
+  })
 
   return router
 }
