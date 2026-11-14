@@ -8,4 +8,6 @@ export interface UserRepository {
   findByEmail(email: string): Promise<User | null>
 
   findByGoogleId(googleId: string): Promise<User | null>
+
+  updatePasswordHash(userId: string, passwordHash: string): Promise<void>
 }
