@@ -15,10 +15,11 @@ Repositório: [Organizamuus](https://github.com/thainarapenha/organizamuus)
 ### Autenticação
 - [x] Cadastro de usuários
 - [x] Login com e-mail e senha
-- [x] Hash de senha
+- [x] Hash de senha com bcrypt
 - [x] Autenticação via JWT
 - [x] Middleware de autenticação
-- [x] Token de usuário autenticado
+- [x] Geração e validação de JWT para usuários autenticados
+- [x] Consulta os dados do usuário autenticado (info na tela de perfil)
 
 ### Apartamentos
 - [x] Criar apartamento
@@ -26,40 +27,49 @@ Repositório: [Organizamuus](https://github.com/thainarapenha/organizamuus)
 - [x] Gerar código de convite para entrada no apartamento
 - [x] Entrar em um apartamento utilizando o código de convite
 - [x] Consultar o apartamento do usuário autenticado
-
-### Apartamentos
 - [x] Listar membros do apartamento
 - [x] Remover membros do apartamento
 - [x] Restringir a remoção ao administrador
 - [x] Impedir que o administrador remova a si mesmo
 - [x] Transferir a administração para outro membro
+- [x] Permitir que um membro saia voluntariamente do apartamento
 - [x] Alterar o administrador anterior para membro após a transferência
 - [x] Manter apenas um administrador por apartamento
 
 ### Tarefas
 - [x] Criar tarefa
-- [x] Listar tarefas do apartamento
+- [x] Listar tarefas atribuídas ao membro autenticado
 - [x] Buscar tarefa por ID
 - [x] Atualizar tarefa
 - [x] Excluir tarefa
+- [x] Concluir e reabrir tarefas
+- [x] Preservar ocorrências concluídas após exclusão da tarefa
 - [x] Associar tarefas a um apartamento
 - [x] Definir responsável e criador da tarefa
 - [x] Validar a associação dos membros ao mesmo apartamento
 - [x] Preservar o histórico das tarefas após a remoção de um membro
-- [x] Marcar tarefas pendentes ou atrasadas do membro removido como não realizadas
+- [x] Tratar ocorrências pendentes do membro removido como não realizadas
 - [x] Remover a associação do responsável sem excluir a tarefa
 - [x] Preservar o nome histórico do criador da tarefa
+- [x] Criar e gerar ocorrências de tarefas com recorrência semanal
+- [x] Consultar histórico de tarefas concluídas
+- [x] Filtrar histórico por período
+- [x] Filtrar histórico por responsável
 
-##  O que falta:
-- [ ] Login com Google
-- [ ] Refresh Token
+##  O que falta com prioridade:
 - [ ] Recuperação de senha
-- [ ] Implementar convites por e-mail
-- [ ] Aceitar e rejeitar convites
-- [ ] Revogar convites pendentes
-- [ ] Implementar recorrência semanal
+- [ ] Alteração de senha
+
+##  O que falta sem prioridade:
 - [ ] Notificações
+- [ ] Login com Google
+- [ ] Editar nome do Apto
 - [ ] Testes automatizados
+- [ ] Code Review
+- [ ] Termos de uso e privacidade
+- [ ] Tela de termos de uso e privacidade
+- [ ] Documentação
+
 
 ## Endpoints
 
@@ -70,6 +80,11 @@ Repositório: [Organizamuus](https://github.com/thainarapenha/organizamuus)
 | POST    |  /auth/register |   Cadastra um novo usuário                   |
 | POST    |  /auth/login    |   Autentica o usuário e retorna um token JWT |
 
+### Usuários
+| Métodos |  Rotas          |  Descrição                                   |
+| ------- | :-------------: | :------------------------------------------: |
+| GET     |  /users/me      |   Consulta os dados do usuário autenticado   |
+
 ###  Apartamentos
 | Métodos | Rotas                          | Descrição                                                              |
 | ------- | :----------------------------: | :--------------------------------------------------------------------: |
@@ -79,16 +94,22 @@ Repositório: [Organizamuus](https://github.com/thainarapenha/organizamuus)
 | GET     |  /apartments/me                | Retorna os dados do apartamento do usuário autenticado                 |
 | GET     |  /apartments/members           | Lista os membros do apartamento                                        |
 | DELETE  |  /apartments/members/:memberId | Remove um membro do apartamento                                        |
+| DELETE  |  /apartments/membership         | Permite que o usuário autenticado saia do apartamento                  |
 | PATCH   |  /apartments/admin             | Transfere a administração para outro membro do apartamento             |
 
-###  Apartamentos
+###  Tarefas
 | Métodos | Rotas                          | Descrição                                                              |
 | ------- | :----------------------------: | :--------------------------------------------------------------------: |
-| POST    |  /tasks      |   Cria uma nova tarefa no apto do usuário autenticado |
-| GET     |  /tasks      |   Lista as tarefas do apto do usuário                 |
-| GET     |  /tasks/:id  |   Retorna os dados de uma tarefa específica por id    |
-| PATCH   |  /tasks/:id  |   Atualiza os dados de uma tarefa existente           |
-| DELETE  |  /tasks/:id  |   Exclui uma tarefa do apartamento do usuário         |
+| POST    |  /tasks                        |   Cria uma nova tarefa no apto do usuário autenticado                  |
+| GET     |  /tasks                        |   Lista as tarefas do apto do usuário                                  |
+| GET     |  /tasks/:id                    |   Retorna os dados de uma tarefa específica por id                     |
+| PATCH   |  /tasks/:id                    |   Atualiza os dados de uma tarefa existente                            |
+| DELETE  |  /tasks/:id                    |   Exclui uma tarefa do apartamento do usuário                          |
+
+### Histórico
+| Métodos | Rotas                          | Descrição                                                              |
+| ------- | :----------------------------: | :--------------------------------------------------------------------: |
+| GET     |  /task-occurrences/history     |   Consulta o histórico de ocorrências concluídas                       |
 
 As rotas de tarefas são protegidas por JWT.
 
@@ -139,6 +160,9 @@ Transfere a administração para outro membro do mesmo apartamento.
   "newAdminId": "bbbb2222-bbbb-bbbb-bbbb-bbbbbbbbbbbb"
 }
 ```
+
+### DELETE /apartments/membership
+Não exige corpo ou parâmetros. O apartamento e a associação são identificados pelo usuário autenticado. Em caso de sucesso, retorna `204 No Content`.
 
 ### POST /tasks
 ```
