@@ -1,14 +1,14 @@
-# organizamuusAPI
+# organizeeAPI
 
-API desenvolvida para o back-end da aplicação mobile Organuzamuus, um app para organização de tarefas compartilhadas entre moradores de uma mesma casa ou apartamento. O projeto surgiu a partir de uma referência de UI/UX publicada no Behance: [Organizamuus — UI/UX](https://www.behance.net/gallery/245162835/Organizamuus-UIUX?tracking_source=search_projects%7Corganizamuus)
+API desenvolvida para o backend do Organizee, uma aplicação mobile voltada à organização de tarefas e responsabilidades compartilhadas entre moradores de uma mesma casa ou apartamento.
 
-A proposta é resolver um problema comum entre universitários que precisam dividir moradia durante a graduação, muitas vezes com pessoas de outros cursos ou universidades, e encontram dificuldades para organizar a rotina, dividir responsabilidades e acompanhar as tarefas da casa.
+O projeto surgiu a partir de uma referência de UI/UX publicada no Behance, que serviu como ponto de partida para a concepção da interface. A partir dela, foram definidos e desenvolvidos fluxos próprios e regras de negócio adaptadas à proposta do produto.
 
-O frontend da aplicação foi desenvolvido em React Native com Expo, TypeScript e Styled-Components.
+A aplicação busca solucionar dificuldades comuns na convivência compartilhada, especialmente entre universitários que dividem moradia durante a graduação, oferecendo recursos para organizar tarefas domésticas, distribuir responsabilidades e acompanhar as atividades da casa.
 
-Repositório: [Organizamuus](https://github.com/thainarapenha/organizamuus)
+Repositório Front-End: [Organizee](https://github.com/thainarapenha/organizee)
 
-<div align="center">Node.js | TypeScript | Express | Prisma | PostgreSQL | Docker | JWT | Zod</div>
+<div align="center">Node.js | TypeScript | Express | Prisma | PostgreSQL | Docker | JWT | bcrypt | Zod</div>
 
 ##  O que tem feito:
 
@@ -58,17 +58,17 @@ Repositório: [Organizamuus](https://github.com/thainarapenha/organizamuus)
 
 ##  O que falta com prioridade:
 - [ ] Recuperação de senha
-- [x] Alteração de senha
+- [ ] Alteração de senha
 
 ##  O que falta sem prioridade:
-- [ ] Notificações
 - [ ] Login com Google
 - [ ] Editar nome do Apto
+- [ ] Notificações
 - [ ] Testes automatizados
-- [ ] Code Review
+- [ ] Code Review das novas features
 - [ ] Termos de uso e privacidade
 - [ ] Tela de termos de uso e privacidade
-- [ ] Documentação
+- [ ] Atualizar documentação com novas features
 
 
 ## Endpoints
