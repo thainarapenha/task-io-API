@@ -198,13 +198,13 @@ Retorna `204 No Content` em caso de sucesso. A nova senha deve ter entre 8 carac
 Clonando o repositório:
 
 ```
-https://github.com/thainarapenha/organizamuusAPI.git
+https://github.com/thainarapenha/organizeeAPI.git
 ```
 
 Entrar na pasta do projeto:
 
 ```
-cd organizamuusAPI
+cd organizeeAPI
 ```
 
 Instalando todos os pacotes:
@@ -235,3 +235,7 @@ Para verificar a compilação:
 ```
 npm run build
 ```
+
+## Contato
+Site: [thainarapenha.com](https://www.thainarapenha.com/)
+LinkedIn: [Thainara Penha](https://www.linkedin.com/in/thainarapenha/)
