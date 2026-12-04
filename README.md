@@ -183,6 +183,7 @@ Retorna `204 No Content` em caso de sucesso. A nova senha deve ter entre 8 carac
   "recurrenceIntervalWeeks": null
 }
 ```
+Os valores aceitos para `room` são: `living_room`, `kitchen`, `bedroom`, `balcony`, `garage`, `bathroom`, `laundry_area`, `bills` e `other`.
 
 ### PATCH /tasks/:id
 ```

@@ -1,9 +1,40 @@
 import assert from "node:assert/strict"
 import test from "node:test"
+import { CreateTaskUseCase } from "@/application/use-cases/tasks/CreateTaskUseCase"
 import { ListTasksUseCase } from "@/application/use-cases/tasks/ListTasksUseCase"
 import { UpdateOccurrenceUseCase } from "@/application/use-cases/tasks/UpdateOccurrenceUseCase"
 
 const member = { id: "member-1", apartmentId: "apartment-1" }
+
+test("creates a task with a free-form description, room, and recurrence unchanged", async () => {
+  let createdTask: any
+  let firstScheduledDate: Date | undefined
+  const scheduledDate = new Date("2026-12-04T00:00:00.000Z")
+  const useCase = new CreateTaskUseCase(
+    {
+      create: async (task: any, date: Date) => {
+        createdTask = task
+        firstScheduledDate = date
+        return {} as never
+      },
+    } as never,
+    { findByUserId: async () => member } as never,
+  )
+
+  await useCase.execute({
+    userId: "user-1",
+    room: "other",
+    description: "Organizar a varanda e separar doações",
+    scheduledDate,
+    recurrenceIntervalWeeks: 4,
+  })
+
+  assert.equal(createdTask.room, "other")
+  assert.equal(createdTask.description, "Organizar a varanda e separar doações")
+  assert.equal(createdTask.recurrenceIntervalWeeks, 4)
+  assert.equal(createdTask.recurrenceStartDate, scheduledDate)
+  assert.equal(firstScheduledDate, scheduledDate)
+})
 
 test("listing generates the rolling window before reading tasks", async () => {
   const calls: string[] = []

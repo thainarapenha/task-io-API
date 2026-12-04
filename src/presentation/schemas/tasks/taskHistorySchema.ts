@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { TASK_ROOMS } from "@/domain/entities/Task"
 
 const dateQuery = z.string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Date must use YYYY-MM-DD format.")
@@ -13,7 +14,7 @@ export const taskHistorySchema = z.object({
   from: dateQuery.transform((value) => new Date(`${value}T00:00:00.000Z`)).optional(),
   to: dateQuery.transform((value) => new Date(`${value}T23:59:59.999Z`)).optional(),
   responsibleMemberId: z.string().trim().min(1).optional(),
-  room: z.enum(["living_room", "kitchen", "bedroom", "bathroom"]).optional(),
+  room: z.enum(TASK_ROOMS).optional(),
   taskId: z.string().trim().min(1).optional(),
   page: positiveInteger.default(1),
   limit: positiveInteger.default(30),

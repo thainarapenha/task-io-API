@@ -146,16 +146,16 @@ test("supports only from and only to scheduled-date filters", async () => {
 })
 
 test("applies responsible member, room, and original task filters", async () => {
-  const { repository, getQuery } = repositoryWithQueryCapture()
+  const { repository, getQuery } = repositoryWithQueryCapture([occurrenceRow({ taskRoom: "other" })])
   await repository.findCompletedOccurrencesByApartmentId("apartment-1", {
     ...baseFilters,
     responsibleMemberId: "member-1",
-    room: "kitchen",
+    room: "other",
     taskId: "task-1",
   })
 
   assert.equal(getQuery().where.responsibleMemberIdSnapshot, "member-1")
-  assert.equal(getQuery().where.taskRoom, "kitchen")
+  assert.equal(getQuery().where.taskRoom, "other")
   assert.equal(getQuery().where.taskId, "task-1")
 })
 

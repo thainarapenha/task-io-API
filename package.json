@@ -1,11 +1,11 @@
 {
-  "name": "organizamuus-api",
+  "name": "taskio-api",
   "version": "1.0.0",
-  "description": "API Organizamuus",
+  "description": "API Taskio",
   "main": "dist/main/server.js",
   "scripts": {
     "dev": "tsx watch src/main/server.ts",
-    "test": "node --import tsx --test src/tests/taskDates.test.ts src/tests/taskUseCases.test.ts src/tests/taskHistory.test.ts src/tests/getAuthenticatedUserUseCase.test.ts src/tests/leaveApartmentUseCase.test.ts src/tests/apartmentMemberRepository.test.ts src/tests/changePassword.test.ts",
+    "test": "node --import tsx --test src/tests/taskDates.test.ts src/tests/taskUseCases.test.ts src/tests/taskHistory.test.ts src/tests/taskSchemas.test.ts src/tests/getAuthenticatedUserUseCase.test.ts src/tests/leaveApartmentUseCase.test.ts src/tests/apartmentMemberRepository.test.ts src/tests/changePassword.test.ts",
     "build": "tsc && tsc-alias",
     "start": "node dist/main/server.js"
   },

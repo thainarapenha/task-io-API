@@ -1,8 +1,16 @@
-export type TaskRoom =
-  | "living_room"
-  | "kitchen"
-  | "bedroom"
-  | "bathroom"
+export const TASK_ROOMS = [
+  "living_room",
+  "kitchen",
+  "bedroom",
+  "balcony",
+  "garage",
+  "bathroom",
+  "laundry_area",
+  "bills",
+  "other",
+] as const
+
+export type TaskRoom = typeof TASK_ROOMS[number]
 
 export type RecurrenceIntervalWeeks = 1 | 2 | 3 | 4
 
