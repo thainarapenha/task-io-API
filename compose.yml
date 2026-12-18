@@ -1,12 +1,12 @@
 services:
   postgres:
     image: postgres:16
-    container_name: organizamuus-postgres
+    container_name: taskio-postgres
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
-      POSTGRES_DB: organizamuus
+      POSTGRES_DB: taskio
     ports:
       - "5432:5432"
     volumes:
