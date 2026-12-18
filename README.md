@@ -1,12 +1,12 @@
-# organizeeAPI
+# task.io API
 
-API desenvolvida para o backend do Organizee, uma aplicação mobile voltada à organização de tarefas e responsabilidades compartilhadas entre moradores de uma mesma casa ou apartamento.
+API desenvolvida para o backend do task.io API, uma aplicação mobile voltada à organização de tarefas e responsabilidades compartilhadas entre moradores de uma mesma casa ou apartamento.
 
 O projeto surgiu a partir de uma referência de UI/UX publicada no Behance, que serviu como ponto de partida para a concepção da interface. A partir dela, foram definidos e desenvolvidos fluxos próprios e regras de negócio adaptadas à proposta do produto.
 
 A aplicação busca solucionar dificuldades comuns na convivência compartilhada, especialmente entre universitários que dividem moradia durante a graduação, oferecendo recursos para organizar tarefas domésticas, distribuir responsabilidades e acompanhar as atividades da casa.
 
-Repositório Front-End: [Organizee](https://github.com/thainarapenha/organizee)
+Repositório Front-End: [task.io](https://github.com/thainarapenha/task-io)
 
 <div align="center">Node.js | TypeScript | Express | Prisma | PostgreSQL | Docker | JWT | bcrypt | Zod</div>
 
@@ -199,13 +199,13 @@ Os valores aceitos para `room` são: `living_room`, `kitchen`, `bedroom`, `balco
 Clonando o repositório:
 
 ```
-https://github.com/thainarapenha/organizeeAPI.git
+https://github.com/thainarapenha/task-io-API.git
 ```
 
 Entrar na pasta do projeto:
 
 ```
-cd organizeeAPI
+cd task-io-API
 ```
 
 Instalando todos os pacotes:
